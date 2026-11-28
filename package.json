@@ -1,0 +1,130 @@
+{
+    "name": "nanosaas",
+    "version": "0.1.0-beta.0",
+    "description": "Core framework for multitenant SaaS backends: users, authentication, organizations, billing, OAuth integrations and a scoped MongoDB repository, as ready to use functions",
+    "author": {
+        "name": "Jose Barcos",
+        "url": "https://github.com/jbarcosdev"
+    },
+    "license": "Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jbarcosdev/nanosaas.git"
+    },
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./common": {
+            "types": "./dist/common/index.d.ts",
+            "default": "./dist/common/index.js"
+        },
+        "./db": {
+            "types": "./dist/common/db/index.d.ts",
+            "default": "./dist/common/db/index.js"
+        },
+        "./http": {
+            "types": "./dist/common/http/index.d.ts",
+            "default": "./dist/common/http/index.js"
+        },
+        "./events": {
+            "types": "./dist/common/events/index.d.ts",
+            "default": "./dist/common/events/index.js"
+        },
+        "./rate-limit": {
+            "types": "./dist/common/rate-limit/index.d.ts",
+            "default": "./dist/common/rate-limit/index.js"
+        },
+        "./users": {
+            "types": "./dist/modules/users/index.d.ts",
+            "default": "./dist/modules/users/index.js"
+        },
+        "./authentication": {
+            "types": "./dist/modules/authentication/index.d.ts",
+            "default": "./dist/modules/authentication/index.js"
+        },
+        "./organizations": {
+            "types": "./dist/modules/organizations/index.d.ts",
+            "default": "./dist/modules/organizations/index.js"
+        },
+        "./billing": {
+            "types": "./dist/modules/billing/index.d.ts",
+            "default": "./dist/modules/billing/index.js"
+        },
+        "./oauth": {
+            "types": "./dist/modules/oauth/index.d.ts",
+            "default": "./dist/modules/oauth/index.js"
+        },
+        "./integrations": {
+            "types": "./dist/modules/integrations/index.d.ts",
+            "default": "./dist/modules/integrations/index.js"
+        },
+        "./plans": {
+            "types": "./dist/modules/plans/index.d.ts",
+            "default": "./dist/modules/plans/index.js"
+        },
+        "./activities": {
+            "types": "./dist/modules/activities/index.d.ts",
+            "default": "./dist/modules/activities/index.js"
+        },
+        "./crypto": {
+            "types": "./dist/common/crypto/index.d.ts",
+            "default": "./dist/common/crypto/index.js"
+        }
+    },
+    "files": [
+        "dist",
+        "docs",
+        "CHANGELOG.md"
+    ],
+    "publishConfig": {
+        "access": "public",
+        "tag": "beta"
+    },
+    "packageManager": "yarn@4.14.1",
+    "scripts": {
+        "build": "tsup && tsc-alias",
+        "typecheck": "tsc --noEmit -p tsconfig.test.json",
+        "prepublishOnly": "yarn build",
+        "test": "jest",
+        "test:watch": "jest --watch",
+        "test:coverage": "jest --coverage"
+    },
+    "dependencies": {
+        "bcryptjs": "^3.0.3",
+        "iso-data": "^0.1.0",
+        "jsonwebtoken": "^9.0.3",
+        "mongodb": "^7.8.0",
+        "pino": "^10.4.0"
+    },
+    "devDependencies": {
+        "@types/jest": "^30.0.0",
+        "@types/jsonwebtoken": "^9.0.10",
+        "@types/node": "^26.6.6",
+        "jest": "^30.5.2",
+        "pino-pretty": "^13.2.0",
+        "ts-jest": "^29.4.15",
+        "tsc-alias": "^1.9.10",
+        "tsconfig-paths": "^4.2.0",
+        "tsup": "^9.0.0",
+        "typescript": "^6.0.3"
+    },
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "keywords": [
+        "saas",
+        "multitenant",
+        "multi-tenant",
+        "organizations",
+        "authentication",
+        "oauth",
+        "billing",
+        "mongodb",
+        "typescript",
+        "framework"
+    ]
+}

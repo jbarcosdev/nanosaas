@@ -1,0 +1,21 @@
+import { getCollectionPrefix } from '../config'
+
+export enum Collection {
+    ACTIVITIES = 'activities',
+    BILLING_ACCOUNTS = 'billing_accounts',
+    BILLING_TRANSACTIONS = 'billing_transactions',
+    INTEGRATIONS = 'integrations',
+    INVITATIONS = 'invitations',
+    MEMBERSHIPS = 'memberships',
+    OAUTH_STATES = 'oauth_states',
+    ORGANIZATIONS = 'organizations',
+    RATE_LIMITS = 'rate_limits',
+    REFRESH_TOKENS = 'refresh_tokens',
+    REVOKED_TOKENS = 'revoked_tokens',
+    SUBSCRIPTIONS = 'subscriptions',
+    USERS = 'users',
+}
+
+const STANDARD_NAMES = new Set<string>(Object.values(Collection))
+
+export const collectionName = (name: string): string => STANDARD_NAMES.has(name) ? `${getCollectionPrefix()}${name}` : name

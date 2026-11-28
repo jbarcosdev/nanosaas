@@ -1,0 +1,87 @@
+import { ActorLike } from '@common/base/actor'
+import { RequestContext } from '@common/base/request-context'
+
+export enum OAuthProvider {
+    GOOGLE = 'google',
+    MICROSOFT = 'microsoft',
+}
+
+export enum OAuthPurpose {
+    INTEGRATION = 'integration',
+    LOGIN = 'login',
+}
+
+export enum OAuthService {
+    LOGIN = 'login',
+    GMAIL = 'gmail',
+    GCALENDAR = 'gcalendar',
+    GDRIVE = 'gdrive',
+    OUTLOOK = 'outlook',
+}
+
+export enum OAuthFailure {
+    INVALID_REQUEST = 'invalid_request',
+    AUTH_ERROR = 'auth_error',
+    ACCESS_DENIED = 'access_denied',
+    MISSING_SCOPES = 'missing_scopes',
+    FAILED = 'link_failed',
+}
+
+export enum OAuthEventType {
+    CALLBACK_FAILED = 'oauth.callback_failed',
+}
+
+export interface OAuthEventPayload {
+    provider: string
+    service: string
+    error: unknown
+    userId?: string
+}
+
+export interface OAuthResult {
+    accountId: string
+    handle: string
+    name?: string
+    accessToken: string
+    refreshToken?: string
+    expiresAt?: Date
+    scopes: string[]
+}
+
+export interface OAuthState {
+    provider: string
+    purpose: string
+    service: string
+    userId?: string
+    organizationId?: string
+    returnPath?: string
+    redirectUri: string
+    codeVerifier: string
+    expiresAt: number
+}
+
+export interface AuthorizationRequest {
+    service: string
+    returnPath?: string
+    forceConsent?: boolean
+    actor?: ActorLike
+    requestContext?: RequestContext
+}
+
+export interface PreparedAuthorization {
+    loginHint?: string
+    forceConsent?: boolean
+}
+
+export interface CompletedAuthorization {
+    result: OAuthResult
+    state: OAuthState
+    actor?: ActorLike
+    requestContext?: RequestContext
+}
+
+export interface FailedAuthorization {
+    failure: OAuthFailure
+    state: OAuthState
+    actor?: ActorLike
+}

@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "outDir": "dist",
+        "rootDir": "./src",
+        "paths": {
+            "@root/*": ["./src/../*"],
+            "@common/*": ["./src/common/*"],
+            "@modules/*": ["./src/modules/*"]
+        }
+    }
+}
