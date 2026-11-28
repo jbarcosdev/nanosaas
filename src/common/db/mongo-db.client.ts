@@ -59,7 +59,17 @@ export class MongoClient {
 
 const mongoDBClients = new Map<string, MongoClient>()
 
+export type MongoDBClientProvider = (envVarName?: string) => MongoClient | undefined
+
+let clientProvider: MongoDBClientProvider | undefined
+
+export function setMongoDBClientProvider (provider?: MongoDBClientProvider): void {
+    clientProvider = provider
+}
+
 export function getMongoDBClient (envVarName?: string): MongoClient | undefined {
+    if (clientProvider) return clientProvider(envVarName)
+
     const connString = envVarName ? secretManager.get(envVarName) : getDatabaseUri()
     if (!connString) return undefined
 

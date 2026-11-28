@@ -41,6 +41,10 @@ await ensureIndexes(db, [...USER_INDEXES, ...AUTH_INDEXES, ...ORGANIZATION_INDEX
 
 Also: `RATE_LIMITS_INDEXES` (`nanosaas/rate-limit`) and `OAUTH_STATES_INDEXES` (`nanosaas/oauth`) are TTL indexes.
 
+## Tests
+
+`setMongoDBClientProvider(provider)` (`nanosaas/db`) replaces the MongoDB client that every repository uses, so the tests of your app can plug in a fake one. Call it with no argument to restore the default.
+
 ## A first flow
 
 ```ts
