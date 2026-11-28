@@ -89,6 +89,9 @@
         "build": "tsup && tsc-alias",
         "typecheck": "tsc --noEmit -p tsconfig.test.json",
         "prepublishOnly": "yarn build",
+        "check-size": "npm pack --dry-run",
+        "release": "npm version prerelease --preid=beta && npm publish",
+        "push": "git push --follow-tags",
         "test": "jest",
         "test:watch": "jest --watch",
         "test:coverage": "jest --coverage"
