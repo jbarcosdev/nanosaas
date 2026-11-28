@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.2
 
 - `personalOrganization` setting (`configure`, or `<PREFIX>_PERSONAL_ORGANIZATION=false` in the environment or in a tenant context). When off, `register` creates only the user. For databases whose users are not members of an organization, like the end users of a tenant.
 
