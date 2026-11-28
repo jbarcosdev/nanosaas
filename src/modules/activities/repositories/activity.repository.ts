@@ -1,4 +1,4 @@
-import { MongoRepository, QueryOptions, Scope } from '@common/db'
+import { IndexSpec, MongoRepository, QueryOptions, Scope } from '@common/db'
 import { activityExtensions } from '../helpers/activity-extensions'
 import { Activity, ActivityProps } from '../entities'
 import { Collection } from '@common/db/collection'
@@ -22,7 +22,7 @@ export class ActivityRepository {
     }
 }
 
-export const ACTIVITY_INDEXES = [{
+export const ACTIVITY_INDEXES: IndexSpec[] = [{
     collection: Collection.ACTIVITIES,
     indexes: [
         { key: { ownerId: 1, createdAt: -1 } },

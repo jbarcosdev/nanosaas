@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.4
+
+- `HttpRequest.rawBody`: the body as it arrived, decoded from base 64 when needed, next to the parsed `body`. A webhook that verifies a signature needs the exact bytes.
+- `ORGANIZATION_INDEXES`, `BILLING_INDEXES`, `INTEGRATION_INDEXES` and `ACTIVITY_INDEXES` are typed as `IndexSpec[]`, so they go straight into `ensureIndexes` without a cast.
+
 ## 0.1.0-beta.3
 
 - `setMongoDBClientProvider` (`nanosaas/db`): replaces the MongoDB client that every repository uses, so the tests of an app can plug in a fake client. Call it with no argument to restore the default.

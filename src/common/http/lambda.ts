@@ -27,11 +27,16 @@ export interface ApiModule {
     load: () => Promise<Controller>
 }
 
-const parseBody = (event: ApiGatewayV2Event): Record<string, any> => {
-    if (!event.body) return {}
+const readRawBody = (event: ApiGatewayV2Event): string => {
+    if (!event.body) return ''
+
+    return event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body
+}
+
+const parseBody = (raw: string): Record<string, any> => {
+    if (!raw) return {}
 
     try {
-        const raw = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body
         const parsed = JSON.parse(raw)
 
         return parsed && typeof parsed === 'object' ? parsed : {}
@@ -40,17 +45,22 @@ const parseBody = (event: ApiGatewayV2Event): Record<string, any> => {
     }
 }
 
-export const fromApiGatewayV2 = (event: ApiGatewayV2Event): HttpRequest => ({
-    routeKey: event.routeKey,
-    method: event.requestContext?.http?.method ?? event.routeKey.split(' ')[0],
-    path: event.rawPath ?? event.requestContext?.http?.path ?? '',
-    headers: Object.fromEntries(Object.entries(event.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value])),
-    query: event.queryStringParameters ?? {},
-    params: event.pathParameters ?? {},
-    body: parseBody(event),
-    ip: event.requestContext?.http?.sourceIp ?? UNKNOWN_IP,
-    requestId: event.requestContext?.requestId,
-})
+export const fromApiGatewayV2 = (event: ApiGatewayV2Event): HttpRequest => {
+    const rawBody = readRawBody(event)
+
+    return {
+        routeKey: event.routeKey,
+        method: event.requestContext?.http?.method ?? event.routeKey.split(' ')[0],
+        path: event.rawPath ?? event.requestContext?.http?.path ?? '',
+        headers: Object.fromEntries(Object.entries(event.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value])),
+        query: event.queryStringParameters ?? {},
+        params: event.pathParameters ?? {},
+        body: parseBody(rawBody),
+        rawBody,
+        ip: event.requestContext?.http?.sourceIp ?? UNKNOWN_IP,
+        requestId: event.requestContext?.requestId,
+    }
+}
 
 export const toApiGatewayV2 = (response: HttpResponse): ApiGatewayV2Result => response
 

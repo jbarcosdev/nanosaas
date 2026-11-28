@@ -1,5 +1,5 @@
 import { Patch } from '@common/base/utils'
-import { MongoRepository, QueryOptions, Scope } from '@common/db'
+import { IndexSpec, MongoRepository, QueryOptions, Scope } from '@common/db'
 import { integrationExtensions } from '../helpers/integration-extensions'
 import { CredentialStatus, DeletedReason, Integration, IntegrationProps } from '../entities'
 import { Collection } from '@common/db/collection'
@@ -83,7 +83,7 @@ export class IntegrationRepository {
     }
 }
 
-export const INTEGRATION_INDEXES = [{
+export const INTEGRATION_INDEXES: IndexSpec[] = [{
     collection: Collection.INTEGRATIONS,
     indexes: [
         { key: { ownerId: 1, service: 1 } },

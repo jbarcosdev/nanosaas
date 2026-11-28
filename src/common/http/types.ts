@@ -12,6 +12,7 @@ export interface HttpRequest {
     query: Record<string, string | undefined>
     params: Record<string, string | undefined>
     body: Record<string, any>
+    rawBody: string
     ip: string
     requestId?: string
 }

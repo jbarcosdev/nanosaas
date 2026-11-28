@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb'
-import { MongoRepository, OrgRole, Scope } from '@common/db'
+import { IndexSpec, MongoRepository, OrgRole, Scope } from '@common/db'
 import { UserRepository } from '@modules/users/repositories'
 import { createInvitationToken, hashInvitationToken } from '../helpers/invitation-token'
 import { organizationConfig } from '../helpers/organization-config'
@@ -173,7 +173,7 @@ export class OrganizationRepository {
     }
 }
 
-export const ORGANIZATION_INDEXES = [
+export const ORGANIZATION_INDEXES: IndexSpec[] = [
     { collection: Collection.MEMBERSHIPS, indexes: [{ key: { organizationId: 1, userId: 1 }, unique: true }, { key: { userId: 1 } }] },
     { collection: Collection.INVITATIONS, indexes: [{ key: { tokenHash: 1 }, unique: true }, { key: { organizationId: 1 } }, { key: { expiresAt: 1 }, expireAfterSeconds: 60 * 60 * 24 * 30 }] },
     { collection: Collection.ORGANIZATIONS, indexes: [{ key: { ownerId: 1 }, unique: true, partialFilterExpression: { personal: true } }] },

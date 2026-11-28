@@ -22,4 +22,6 @@ class OrganizationsController extends BaseController {
 
 ## Client context
 
+A webhook that verifies a signature reads the exact bytes of the body from `ctx.request.rawBody` (decoded from base 64 when needed); `ctx.body` is the parsed one.
+
 The client sends its context as JSON (`{ client: { app, device }, situation: { timezone, locale, theme } }`) in `x-client-context`. The result is `ctx.requestContext`, with the request id, path, ip and user agent filled in. `trustedIpHeader` in `createApiHandler` makes the handler read the client ip from a header; use it only behind a proxy that sets it.

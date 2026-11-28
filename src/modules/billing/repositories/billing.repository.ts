@@ -1,5 +1,5 @@
 import { Patch } from '@common/base/utils'
-import { MongoRepository, QueryOptions, Scope } from '@common/db'
+import { IndexSpec, MongoRepository, QueryOptions, Scope } from '@common/db'
 import { billingAccountExtensions, subscriptionExtensions } from '../helpers/billing-extensions'
 import { BillingAccount, BillingAccountProps, BillingAccountStatus, BillingTransaction, BillingTransactionProps, ENTITLED_STATUSES, Subscription, SubscriptionProps } from '../entities'
 import { Collection } from '@common/db/collection'
@@ -79,7 +79,7 @@ export class SubscriptionRepository {
     }
 }
 
-export const BILLING_INDEXES = [
+export const BILLING_INDEXES: IndexSpec[] = [
     { collection: Collection.BILLING_ACCOUNTS, indexes: [{ key: { billingId: 1 }, unique: true }, { key: { organizationId: 1, scopeKey: 1 }, unique: true, partialFilterExpression: { status: BillingAccountStatus.ACTIVE } }] },
     { collection: Collection.BILLING_TRANSACTIONS, indexes: [{ key: { platform: 1, externalId: 1, type: 1 }, unique: true }, { key: { billingId: 1, occurredAt: -1 } }] },
     { collection: Collection.SUBSCRIPTIONS, indexes: [{ key: { ownerId: 1, status: 1 } }, { key: { billingId: 1, status: 1 } }, { key: { organizationId: 1, status: 1 } }, { key: { externalId: 1 }, sparse: true }] },
