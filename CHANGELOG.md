@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `personalOrganization` setting (`configure`, or `<PREFIX>_PERSONAL_ORGANIZATION=false` in the environment or in a tenant context). When off, `register` creates only the user. For databases whose users are not members of an organization, like the end users of a tenant.
+
 ## 0.1.0-beta.0
 
 Architecture decisions taken before the first publication: organizations first (every user has a personal organization and tenant data always has `organizationId`), email as the only identity of the core, neutral billing names (`platform`, `externalId`), open registries for platforms, roles, services and activity types, enums for statuses, error messages and collections, `payload` for the body in every function, signing keys with `kid` and access tokens without personal data, and an extension registry plus a `properties` bag in every entity.

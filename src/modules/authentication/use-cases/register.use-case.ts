@@ -1,4 +1,5 @@
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
+import { getPersonalOrganization } from '@common/config'
 import { Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { defaultRateLimitRules, RateLimiter, RateLimitScope, rateLimitKey } from '@common/rate-limit'
@@ -57,7 +58,7 @@ export class RegisterUseCase extends BaseUseCase<Params, Output> {
         const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', ...userExtensions.protectedPaths()])
         const user = await this.createUser.execute({ payload: { ...allowed, preferences: withDefaultPreferences(allowed.preferences, params.requestContext?.situation) }, scope })
 
-        await this.ensurePersonalOrganization.execute({ actor: Actor.fromClaims({ userId: String(user._id) }).withProfile(user) })
+        if (getPersonalOrganization()) await this.ensurePersonalOrganization.execute({ actor: Actor.fromClaims({ userId: String(user._id) }).withProfile(user) })
 
         await this.events.publish<AuthEventPayload>({ type: AuthEventType.USER_REGISTERED, payload: { userId: String(user._id), ipAddress } })
 

@@ -75,6 +75,17 @@ describe('register', () => {
         expect(user.createdBy).toBeUndefined()
     })
 
+    it('does not create a personal organization when the setting is off', async () => {
+        configure({ personalOrganization: false })
+
+        const session = await register({ payload: { email: 'ana@mail.com', password: PASSWORD } })
+
+        expect(session.accessToken).toBeTruthy()
+        expect(fakeMongo.collection('users').docs).toHaveLength(1)
+        expect(fakeMongo.collection('organizations').docs).toHaveLength(0)
+        expect(fakeMongo.collection('memberships').docs).toHaveLength(0)
+    })
+
     it('refuses an email that is already registered, whatever its case', async () => {
         await register({ payload: { email: 'ana@mail.com', password: PASSWORD } })
 

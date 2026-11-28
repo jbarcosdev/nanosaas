@@ -17,6 +17,8 @@ Secrets: `JWT_SECRET` (key version 1) and `JWT_SECRET_V<n>` for rotation. Set `t
 
 The master keys of the encryption are variables of the process, `<PREFIX>_ENCRYPTION_KEY_V1` and so on (see [encryption](encryption.md)). Nothing loads `.env` for you: do it in your app.
 
+`register` creates a personal organization for every new user. If the users of your database are not members of any organization (the end users of a tenant, for example), set `personalOrganization: false` in `configure`, or `<PREFIX>_PERSONAL_ORGANIZATION=false` in the environment or in a tenant context.
+
 ## Collection names
 
 Every collection of the package has one standard name (`users`, `refresh_tokens`, `organizations`, `memberships`, `invitations`, `billing_accounts`, `billing_transactions`, `subscriptions`, `integrations`, `activities`, `rate_limits`, `oauth_states`, `revoked_tokens`), the same in every product. There is no per collection name: a name you already use is renamed in your migration, not configured. The only setting is `collectionPrefix` (empty by default, `<PREFIX>_COLLECTION_PREFIX` in the environment or in a tenant context), for a solution that shares its database with something else. It applies to the collections of the package and never to the ones of the app that use `MongoRepository`; the specs of the indexes are written with the standard names and `ensureIndexes` adds the prefix.

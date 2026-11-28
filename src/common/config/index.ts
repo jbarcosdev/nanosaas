@@ -16,6 +16,7 @@ export interface NanosaasConfig {
     supportedLanguages?: string[]
     defaultLanguage?: string
     membershipCacheTtlSeconds?: number
+    personalOrganization?: boolean
 }
 
 export const DEFAULT_APP_NAME = 'nanosaas'
@@ -66,6 +67,13 @@ export const getDefaultLanguage = (): string => current.defaultLanguage || DEFAU
 export const getSupportedLanguages = (): string[] => current.supportedLanguages?.length ? current.supportedLanguages : [getDefaultLanguage()]
 
 export const getMembershipCacheTtlSeconds = (): number => current.membershipCacheTtlSeconds ?? DEFAULT_MEMBERSHIP_CACHE_TTL_SECONDS
+
+export const getPersonalOrganization = (): boolean => {
+    const value = resolve('PERSONAL_ORGANIZATION')
+    if (value !== undefined) return value.trim().toLowerCase() !== 'false'
+
+    return current.personalOrganization ?? true
+}
 
 const COLLECTION_PREFIX = /^[A-Za-z0-9_]*$/
 
