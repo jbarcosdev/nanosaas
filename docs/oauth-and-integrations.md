@@ -14,10 +14,12 @@ Routes are yours; the callback must be `<apiBaseUrl>/oauth/<provider>/callback`.
 
 ## Social login
 
-`registerLoginPurpose({ appUrl, returnPath, localized, onPrepare, onRegistered, redirectUrl })` (`nanosaas/authentication`) registers the `login` purpose. Start it with `startAuthorization({ provider: 'google', payload: { purpose: 'login', service: 'login' } })`, with no actor.
+`registerLoginPurpose({ appUrl, returnPath, localized, onPrepare, onRegistered, onLogin, redirectUrl })` (`nanosaas/authentication`) registers the `login` purpose. Start it with `startAuthorization({ provider: 'google', payload: { purpose: 'login', service: 'login' } })`, with no actor.
 
 - The provider must give an `email` and say it is verified (`OAuthResult.emailVerified`). Google: the `email_verified` claim. Microsoft (outlook.com, hotmail and work accounts alike): verified for personal accounts, and for work or school accounts only when the optional claim `xms_edov` is enabled in the app registration. GitHub: the primary email, when GitHub marks it verified (the app needs the `user:email` scope, which the `login` service asks for), and only the `login` service exists; otherwise the redirect is `<base>/error?message=email_not_verified` and nothing is created or linked.
 - A user with that email logs in; an unknown one is registered (random password, default preferences, personal organization) and `AuthEventType.USER_REGISTERED` is published, then `LOGIN_SUCCEEDED` with the `provider`.
+- `onLogin(input, user, registered)` runs after every successful login, for a new user (`registered` is `true`) and for one that already existed. `user` comes without the password and carries its `properties`. `onRegistered(input, user)` still runs only for new users. An error thrown by a hook stops the login, so handle your own failures inside it.
+- `OAuthResult.picture` is the URL of the profile photo when the provider gives one, so an app can copy it as the avatar of the user. Google: the `picture` claim, except the default silhouette of an account without a photo. GitHub: the `avatar_url` of the account. Microsoft does not give a URL (the photo is a binary of Microsoft Graph that needs the `User.Read` scope), so `picture` stays empty.
 - A refresh token from the provider is not needed and consent is not forced.
 - By default it redirects to `<appUrl>/<language><returnPath ?? '/login'>/success#accessToken=..&refreshToken=..&expiresIn=..&refreshExpiresAt=..`; the fragment never reaches a server. Pass `redirectUrl(session, user, input)` to deliver the session another way (a cookie, a one time code).
 

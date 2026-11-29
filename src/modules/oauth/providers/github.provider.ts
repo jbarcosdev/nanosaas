@@ -11,6 +11,7 @@ interface GitHubUser {
     id: number
     login: string
     name?: string | null
+    avatar_url?: string
 }
 
 interface GitHubEmail {
@@ -70,6 +71,7 @@ export class GitHubOAuthProvider extends OAuth2Provider {
             name: user.name ?? user.login,
             email: primary?.email,
             emailVerified: primary?.verified === true,
+            picture: user.avatar_url || undefined,
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
             expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000) : undefined,

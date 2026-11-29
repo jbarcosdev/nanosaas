@@ -48,6 +48,28 @@ describe('social login', () => {
         expect(fakeMongo.collection('users').docs).toHaveLength(1)
     })
 
+    it('tells the app who logged in, new or existing, without the password', async () => {
+        const logins: { email?: string, registered: boolean, picture?: string, properties?: unknown, hasPassword: boolean }[] = []
+        const withHook = new LoginPurposeHandler({ appUrl: 'https://app.example.com/', onLogin: async (input, user, registered) => { logins.push({ email: user.email, registered, picture: input.result.picture, properties: user.properties, hasPassword: 'password' in user }) } })
+
+        await withHook.complete({ result: google({ picture: 'https://photos.example.com/ana.jpg' }), state })
+        fakeMongo.collection('users').docs[0].properties = { avatarUrl: 'https://cdn.example.com/ana.webp' }
+        await withHook.complete({ result: google({ picture: 'https://photos.example.com/ana.jpg' }), state })
+
+        expect(logins).toEqual([
+            { email: 'ana@gmail.com', registered: true, picture: 'https://photos.example.com/ana.jpg', properties: undefined, hasPassword: false },
+            { email: 'ana@gmail.com', registered: false, picture: 'https://photos.example.com/ana.jpg', properties: { avatarUrl: 'https://cdn.example.com/ana.webp' }, hasPassword: false },
+        ])
+    })
+
+    it('does not call the login hook for an email the provider did not verify', async () => {
+        const onLogin = jest.fn(async () => undefined)
+
+        await new LoginPurposeHandler({ appUrl: 'https://app.example.com/', onLogin }).complete({ result: google({ emailVerified: false }), state })
+
+        expect(onLogin).not.toHaveBeenCalled()
+    })
+
     it('refuses an email that the provider did not verify', async () => {
         await register({ payload: { email: 'ana@gmail.com', password: 'a-real-password' } })
 
@@ -80,10 +102,19 @@ describe('provider claims', () => {
         expect(claims(microsoft, { tid: personal, preferred_username: 'a@outlook.com' }).emailVerified).toBe(false)
     })
 
+    it('reads the photo of a Google account and ignores the default silhouette', () => {
+        const google = new GoogleOAuthProvider()
+
+        expect(claims(google, { sub: '1', email: 'a@gmail.com', picture: 'https://lh3.googleusercontent.com/a/photo=s96-c' }).picture).toBe('https://lh3.googleusercontent.com/a/photo=s96-c')
+        expect(claims(google, { sub: '1', email: 'a@gmail.com', picture: 'https://lh3.googleusercontent.com/a/default-user=s96-c' }).picture).toBeUndefined()
+        expect(claims(google, { sub: '1', email: 'a@gmail.com', picture: 'not a url' }).picture).toBeUndefined()
+        expect(claims(google, { sub: '1', email: 'a@gmail.com' }).picture).toBeUndefined()
+    })
+
     it('reads the primary verified email of a GitHub account', async () => {
         const responses: Record<string, unknown> = {
             'https://github.com/login/oauth/access_token': { access_token: 'gho_1', scope: 'read:user,user:email' },
-            'https://api.github.com/user': { id: 7, login: 'ana', name: null },
+            'https://api.github.com/user': { id: 7, login: 'ana', name: null, avatar_url: 'https://avatars.githubusercontent.com/u/7' },
             'https://api.github.com/user/emails': [{ email: 'old@mail.com', primary: false, verified: true }, { email: 'ana@mail.com', primary: true, verified: true }],
         }
         const fetchMock = jest.spyOn(global, 'fetch').mockImplementation((async (url: string) => new Response(JSON.stringify(responses[url]))) as any)
@@ -92,6 +123,6 @@ describe('provider claims', () => {
 
         fetchMock.mockRestore()
 
-        expect(result).toMatchObject({ accountId: '7', handle: 'ana', name: 'ana', email: 'ana@mail.com', emailVerified: true, scopes: ['read:user', 'user:email'] })
+        expect(result).toMatchObject({ accountId: '7', handle: 'ana', name: 'ana', email: 'ana@mail.com', emailVerified: true, picture: 'https://avatars.githubusercontent.com/u/7', scopes: ['read:user', 'user:email'] })
     })
 })

@@ -30,7 +30,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
     protected abstract defaultClientId (): string
     protected abstract defaultClientSecret (): string
     protected abstract extraAuthorizationParams (params: AuthorizationUrlParams): Record<string, string>
-    protected abstract profileOf (claims: Record<string, any>): { accountId?: string, handle?: string, name?: string, email?: string, emailVerified?: boolean }
+    protected abstract profileOf (claims: Record<string, any>): { accountId?: string, handle?: string, name?: string, email?: string, emailVerified?: boolean, picture?: string }
 
     constructor (protected readonly options: OAuth2ProviderOptions = {}) {}
 
@@ -82,7 +82,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
         })
 
         const claims = (data.id_token ? jwt.decode(data.id_token) : null) as Record<string, any> | null
-        const { accountId, handle, name, email, emailVerified } = this.profileOf(claims ?? {})
+        const { accountId, handle, name, email, emailVerified, picture } = this.profileOf(claims ?? {})
 
         return {
             accountId: accountId ?? '',
@@ -90,6 +90,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
             name,
             email,
             emailVerified,
+            picture,
             accessToken: data.access_token ?? '',
             refreshToken: data.refresh_token,
             expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000) : undefined,

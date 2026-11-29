@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- `OAuthResult.picture`: the URL of the profile photo that the provider gives, filled by Google (the `picture` claim, ignoring the default silhouette of an account without a photo) and GitHub (`avatar_url`). Microsoft leaves it empty because its photo is a binary of Microsoft Graph.
+- `registerLoginPurpose` takes `onLogin(input, user, registered)`, called after every successful social login for new and existing users (`user` without the password, with its `properties`). `onRegistered` keeps running only for new users.
+
 ## 0.2.1
 
 - The package is published from GitHub Actions with npm provenance, so each version links to the commit and the workflow that built it.

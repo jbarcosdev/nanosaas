@@ -25,6 +25,7 @@ export interface LoginPurposeOptions {
     localized?: boolean
     onPrepare?: (request: AuthorizationRequest) => Promise<void>
     onRegistered?: (input: CompletedAuthorization, user: UserProps) => Promise<void>
+    onLogin?: (input: CompletedAuthorization, user: UserProps, registered: boolean) => Promise<void>
     redirectUrl?: (session: SessionTokens, user: UserProps, input: CompletedAuthorization) => string
 }
 
@@ -66,6 +67,8 @@ export class LoginPurposeHandler implements OAuthPurposeHandler {
         await this.events.publish<AuthEventPayload>({ type: AuthEventType.LOGIN_SUCCEEDED, payload: { userId: String(user._id), provider: state.provider } })
 
         const { password: _password, ...userWithoutPassword } = user
+
+        await this.options.onLogin?.(input, userWithoutPassword, registered)
 
         if (this.options.redirectUrl) return this.options.redirectUrl(session, userWithoutPassword, input)
 

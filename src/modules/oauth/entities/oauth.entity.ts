@@ -46,6 +46,7 @@ export interface OAuthResult {
     name?: string
     email?: string
     emailVerified?: boolean
+    picture?: string
     accessToken: string
     refreshToken?: string
     expiresAt?: Date

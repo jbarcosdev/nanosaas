@@ -7,6 +7,17 @@ export const GMAIL_READONLY = 'https://www.googleapis.com/auth/gmail.readonly'
 export const CALENDAR_EVENTS = 'https://www.googleapis.com/auth/calendar.events'
 export const DRIVE_READONLY = 'https://www.googleapis.com/auth/drive.readonly'
 const IDENTITY = ['openid', 'email']
+const DEFAULT_PHOTO_PATH = '/default-user'
+
+const photoOf = (value: unknown): string | undefined => {
+    if (typeof value !== 'string') return undefined
+
+    try {
+        return new URL(value).pathname.includes(DEFAULT_PHOTO_PATH) ? undefined : value
+    } catch {
+        return undefined
+    }
+}
 
 export class GoogleOAuthProvider extends OAuth2Provider {
     readonly provider = OAuthProvider.GOOGLE
@@ -35,6 +46,6 @@ export class GoogleOAuthProvider extends OAuth2Provider {
     }
 
     protected profileOf (claims: Record<string, any>) {
-        return { accountId: claims.sub, handle: claims.email, name: claims.name, email: claims.email, emailVerified: claims.email_verified === true || claims.email_verified === 'true' }
+        return { accountId: claims.sub, handle: claims.email, name: claims.name, email: claims.email, emailVerified: claims.email_verified === true || claims.email_verified === 'true', picture: photoOf(claims.picture) }
     }
 }
