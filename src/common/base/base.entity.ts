@@ -70,7 +70,7 @@ export class BaseEntity {
         return date
     }
 
-    static toEnum<T extends string> (values: Record<string, T>, value?: string, errorMessage = ErrorMessage.INVALID_ENUM_VALUE): T | undefined {
+    static toEnum<T extends string> (values: Record<string, T>, value?: string, errorMessage: string = ErrorMessage.INVALID_ENUM_VALUE): T | undefined {
         if (value === undefined || value === null) return undefined
         if (!Object.values(values).includes(value as T)) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage, errorDetails: { value } })
         return value as T
