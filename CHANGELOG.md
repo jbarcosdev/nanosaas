@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.5
+
+- `nanosaas/db` exports `ObjectId` and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection` (the `Collection` of the driver), so an app does not need `mongodb` in its own dependencies and every app uses the same copy of the driver.
+
 ## 0.1.0-beta.4
 
 - `HttpRequest.rawBody`: the body as it arrived, decoded from base 64 when needed, next to the parsed `body`. A webhook that verifies a signature needs the exact bytes.

@@ -40,3 +40,8 @@ The names of the collections (only a prefix), the custom headers (`x-organizatio
 ## Tokens
 
 Access tokens are JWT HS256 with `iss` (your `tokenIssuer`), `aud` `session`, `sub` the user id, `sid` the session family and a `kid` (`v<n>`). They carry no personal data.
+
+## One copy of the libraries
+
+`nanosaas` carries the libraries it is built on (the MongoDB driver, JSON Web Tokens, password hashing, the logger, the country and timezone data), so an app that uses it does not list them and never ends up with two versions of the driver, where `instanceof ObjectId` fails without a word. Import what you need from `nanosaas/db`: `ObjectId`, and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection`. Connect with `getMongoDBClient`, or with `MongoClient` of `nanosaas/db` for a URI that is not the one of `configure`.
+
