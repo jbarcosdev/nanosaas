@@ -89,7 +89,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.test.json",
         "prepublishOnly": "yarn build",
         "check-size": "npm pack --dry-run",
-        "release": "npm version patch && npm publish",
+        "release": "npm version patch",
         "push": "git push --follow-tags",
         "test": "jest",
         "test:watch": "jest --watch",

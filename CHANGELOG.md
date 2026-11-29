@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The package is published from GitHub Actions with npm provenance, so each version links to the commit and the workflow that built it.
+
 ## 0.2.0
 
 - Social login: `registerLoginPurpose` (`nanosaas/authentication`) registers the `login` OAuth purpose. It logs in the user of a verified email or registers a new one with its personal organization, and redirects with the session. See [OAuth](docs/oauth-and-integrations.md).
