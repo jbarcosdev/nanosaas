@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.6
+
+- `changePassword` can ask for the current password (`requireCurrentPassword: true` and `currentPassword`): 400 `CURRENT_PASSWORD_REQUIRED` or `INVALID_CURRENT_PASSWORD`, and with `rateLimit: true` the wrong attempts are limited by account (`RateLimitScope.CHANGE_PASSWORD_ACCOUNT`, 5 in 15 minutes, then 429).
+- `AuthEventType.PASSWORD_CHANGED` (a password was changed, by the user or by a reset) and `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`).
+- `updateUser` takes `unset`, a list of paths to remove (`['lastName', 'preferences.timezone']`). `email`, `password` and `_id` cannot be removed, and the paths that a client cannot write are ignored.
+- `ErrorMessage.CURRENT_PASSWORD_REQUIRED`, `INVALID_CURRENT_PASSWORD` and `FIELD_CANNOT_BE_REMOVED`, and `UserRepository.findByIdWithPassword`.
+
 ## 0.1.0-beta.5
 
 - One copy of the libraries: an app that uses `nanosaas` does not list them. `nanosaas/db` exports `ObjectId` and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection` (the `Collection` of the driver). `nanosaas/common` exports `getCountry`, `getCurrency`, `getLanguage` and `getTimezone` (country, currency, language and timezone data). `nanosaas/authentication` exports `jwt` (the `jsonwebtoken` that signs the tokens, for the tokens of other issuers), and its types come with the package.

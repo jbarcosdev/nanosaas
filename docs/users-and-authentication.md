@@ -16,8 +16,14 @@
 | `issueDelegatedToken`, `verifyDelegatedToken` | short lived token with scopes for a control plane that administers isolated tenants, see [permissions](permissions.md) |
 | `revokeToken`, `isTokenRevoked` | generic revoked token list by `jti` |
 
+## Changing a password and removing fields
+
+`changePassword({ id, password, sessionId, actor })` changes the password and closes the other sessions, and `resetPassword` does the same. To ask for the current password first, as a settings screen does, add `requireCurrentPassword: true` and `currentPassword`: a missing one answers 400 `CURRENT_PASSWORD_REQUIRED`, a wrong one 400 `INVALID_CURRENT_PASSWORD` (not 401, so a client does not log the person out). With `rateLimit: true` the wrong attempts are limited by account (5 in 15 minutes, then 429 with `retryAfterSeconds`, even for the right password), and a success forgets them.
+
+`updateUser` keeps the sibling fields and does not remove a field that arrives empty or `null`. To remove fields, list their paths in `unset`: `updateUser({ id, payload: { firstName: 'Ana' }, unset: ['lastName', 'preferences.timezone'], actor })`. `email`, `password` and `_id` cannot be removed (400), and the paths a client cannot write (`role`, `properties`, the extensions that are not `clientWritable`) are ignored, as they are for `payload`.
+
 Refresh tokens are stored hashed, with a lifetime of 30 days and an absolute limit of 90 (7 and 7 for admins).
 
-Events: `AuthEventType.USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (with `locked`), `PASSWORD_RECOVERY_REQUESTED`, `PASSWORD_RECOVERY_FAILED`. Hook your alerts there.
+Events: `AuthEventType.USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (with `locked`), `PASSWORD_CHANGED` (a password was changed, by the user or by a reset), `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`), `PASSWORD_RECOVERY_REQUESTED`, `PASSWORD_RECOVERY_FAILED`. Hook your alerts and your notifications there.
 
 Email: implement `EmailProvider` (`send({ to, template, language, data })`) and call `setEmailProvider`. Templates are `EmailTemplate.PASSWORD_RESET` and `ORGANIZATION_INVITATION`; rendering is yours.

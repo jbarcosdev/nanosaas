@@ -10,6 +10,7 @@ export interface RateLimitRule {
 }
 
 export enum RateLimitScope {
+    CHANGE_PASSWORD_ACCOUNT = 'change_password:account',
     LOGIN_ACCOUNT = 'login:account',
     LOGIN_IP = 'login:ip',
     RECOVER_ACCOUNT = 'recover:account',
@@ -18,6 +19,7 @@ export enum RateLimitScope {
 }
 
 export const defaultRateLimitRules: Record<RateLimitScope, RateLimitRule> = {
+    [RateLimitScope.CHANGE_PASSWORD_ACCOUNT]: { max: 5, windowSeconds: 15 * 60, lockSeconds: 15 * 60 },
     [RateLimitScope.LOGIN_ACCOUNT]: { max: 5, windowSeconds: 15 * 60, lockSeconds: 15 * 60 },
     [RateLimitScope.LOGIN_IP]: { max: 20, windowSeconds: 15 * 60, lockSeconds: 15 * 60 },
     [RateLimitScope.RECOVER_ACCOUNT]: { max: 3, windowSeconds: 60 * 60, lockSeconds: 60 * 60 },

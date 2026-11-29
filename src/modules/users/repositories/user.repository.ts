@@ -58,6 +58,13 @@ export class UserRepository {
         return await this._.findManyPaginated({ scope, where, select: { password: 0 }, options })
     }
 
+    public async findByIdWithPassword (id: string, scope: Scope): Promise<User | null> {
+        const user = await this._.findOne({ scope, where: { _id: this._.parseId(id) } })
+        if (!user) return null
+
+        return await User.create(user)
+    }
+
     public async findByEmailWithPassword (email: string, scope: Scope): Promise<User | null> {
         const input = this._.cleanInput(email)?.trim().toLowerCase()
 
