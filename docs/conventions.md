@@ -43,5 +43,9 @@ Access tokens are JWT HS256 with `iss` (your `tokenIssuer`), `aud` `session`, `s
 
 ## One copy of the libraries
 
-`nanosaas` carries the libraries it is built on (the MongoDB driver, JSON Web Tokens, password hashing, the logger, the country and timezone data), so an app that uses it does not list them and never ends up with two versions of the driver, where `instanceof ObjectId` fails without a word. Import what you need from `nanosaas/db`: `ObjectId`, and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection`. Connect with `getMongoDBClient`, or with `MongoClient` of `nanosaas/db` for a URI that is not the one of `configure`.
+`nanosaas` carries the libraries it is built on (the MongoDB driver, JSON Web Tokens, password hashing, the logger, the country and timezone data), so an app that uses it does not list them and never ends up with two versions of the driver, where `instanceof ObjectId` fails without a word. Import what you need from `nanosaas`:
 
+- `nanosaas/db`: `ObjectId`, and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection`. Connect with `getMongoDBClient`, or with `MongoClient` of `nanosaas/db` for a URI that is not the one of `configure`.
+- `nanosaas/common`: `getCountry`, `getCurrency`, `getLanguage` and `getTimezone`, and the logger.
+- `nanosaas/authentication`: `jwt`, for the tokens of other issuers (a provider that signs its own). For your own tokens use `signToken` and `verifyToken`.
+- `nanosaas/users`: `UserPassword` and the other value objects of the user.

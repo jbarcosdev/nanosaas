@@ -2,7 +2,8 @@
 
 ## 0.1.0-beta.5
 
-- `nanosaas/db` exports `ObjectId` and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection` (the `Collection` of the driver), so an app does not need `mongodb` in its own dependencies and every app uses the same copy of the driver.
+- One copy of the libraries: an app that uses `nanosaas` does not list them. `nanosaas/db` exports `ObjectId` and the types `Db`, `Document`, `IndexDescription`, `AnyBulkWriteOperation` and `MongoCollection` (the `Collection` of the driver). `nanosaas/common` exports `getCountry`, `getCurrency`, `getLanguage` and `getTimezone` (country, currency, language and timezone data). `nanosaas/authentication` exports `jwt` (the `jsonwebtoken` that signs the tokens, for the tokens of other issuers), and its types come with the package.
+- `nanosaas/users` exports the value objects of the user (`UserPassword`, `UserEmail`, `UserCountry`, `UserCurrency`, `UserLanguage`, `UserTimezone` and the preference classes).
 
 ## 0.1.0-beta.4
 

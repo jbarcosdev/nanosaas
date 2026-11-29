@@ -97,6 +97,7 @@
         "test:coverage": "jest --coverage"
     },
     "dependencies": {
+        "@types/jsonwebtoken": "^9.0.10",
         "bcryptjs": "^3.0.3",
         "iso-data": "^0.1.0",
         "jsonwebtoken": "^9.0.3",
@@ -105,7 +106,6 @@
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",
-        "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^26.6.6",
         "jest": "^30.5.2",
         "pino-pretty": "^13.2.0",

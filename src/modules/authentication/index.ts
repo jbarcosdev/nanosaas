@@ -1,4 +1,5 @@
 export * from './module'
+export { default as jwt } from 'jsonwebtoken'
 export * from './entities'
 export { SESSION_AUDIENCE, PASSWORD_RESET_AUDIENCE, TokenError, signToken, verifyToken, verifySessionToken } from './helpers/tokens'
 export type { SessionClaims, TokenClaims, SignTokenParams, TokenFailure } from './helpers/tokens'
