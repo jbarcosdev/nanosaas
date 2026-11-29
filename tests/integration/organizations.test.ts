@@ -5,7 +5,8 @@ import { eventBus } from '@common/events'
 import { setEmailProvider } from '@common/providers'
 import { createOrganization, deleteOrganization, ensurePersonalOrganization, listOrganizations, updateOrganization, createInvitation, acceptInvitation, lookupInvitation, removeMember, changeMemberRole, listOrganizationMembers, resolveOrganization, listInvitations, revokeInvitation, getOrganization } from '@modules/organizations'
 import { organizationExtensions, registerOrganizationExtension } from '@modules/organizations'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { Scope } from '@common/db'
 import { Permission, defineRole, permissions, roles } from '@common/base'
 import { assignMemberRoles } from '@modules/organizations'
@@ -17,17 +18,17 @@ jest.mock('@common/db/mongo-db.client', () => ({
     getMongoDBClient: () => require('../support/fake-mongo-client').fakeMongo,
 }))
 
-const makeUser = async (email: string, firstName?: string): Promise<CurrentUser> => {
+const makeUser = async (email: string, firstName?: string): Promise<Actor> => {
     const { insertedId } = await fakeMongo.collection('users').insertOne({ email, firstName, role: 'user' })
 
-    return CurrentUser.fromJSON({ _id: insertedId, email, firstName })
+    return actorFor({ _id: insertedId, email, firstName })
 }
 
 describe('organizations', () => {
-    let owner: CurrentUser
-    let admin: CurrentUser
-    let member: CurrentUser
-    let stranger: CurrentUser
+    let owner: Actor
+    let admin: Actor
+    let member: Actor
+    let stranger: Actor
     let orgId: string
 
     beforeEach(async () => {
@@ -46,8 +47,8 @@ describe('organizations', () => {
         orgId = (await createOrganization({ actor: owner, payload: { name: 'Mesa' } }))._id
     })
 
-    const join = async (user: CurrentUser, role: OrgRole) => {
-        const { token } = await createInvitation({ actor: owner, organizationId: orgId, payload: { email: user.email, role } })
+    const join = async (user: Actor, role: OrgRole) => {
+        const { token } = await createInvitation({ actor: owner, organizationId: orgId, payload: { email: user.profile?.email, role } })
         await acceptInvitation({ actor: user, payload: { token } })
     }
 

@@ -1,4 +1,3 @@
-import { CurrentSession } from '@common/base/current-session'
 import { RequestContext } from '@common/base/request-context'
 import { HttpHeader, UNKNOWN_IP } from './http-status'
 import { HttpRequest } from './types'
@@ -14,6 +13,3 @@ export const readRequestContext = (request: Source): RequestContext => RequestCo
     ip: request.ip === UNKNOWN_IP ? undefined : request.ip,
     userAgent: request.headers[HttpHeader.USER_AGENT],
 })
-
-/** @deprecated Use readRequestContext. Removed in 0.3.0. */
-export const readCurrentSession = (request: Source): CurrentSession => CurrentSession.fromJSON(readRequestContext(request).toLegacy())

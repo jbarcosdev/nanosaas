@@ -1,4 +1,4 @@
-import { readCurrentSession, readRequestContext } from '@common/http/client-context'
+import { readRequestContext } from '@common/http/client-context'
 import { RequestContext } from '@common/base/request-context'
 import { buildDefaultPreferences, withDefaultPreferences } from '@modules/users/helpers/default-preferences'
 import { buildUserContext } from '@modules/users/helpers/user-context'
@@ -44,13 +44,6 @@ describe('request context', () => {
 
     it('answers an empty context when the header is missing, is not json or is not an object', () => {
         for (const header of [undefined, '{no', '[]', 'null', '7']) expect(readRequestContext({ ...base, headers: header ? { 'x-client-context': header } : {} }).client).toEqual({})
-    })
-
-    it('keeps the deprecated session reader working', () => {
-        const session = readCurrentSession({ ...base, headers: { 'x-current-session': legacy } })
-
-        expect(session.app?.version).toBe('2.0.3')
-        expect(session.location?.country).toBe('CO')
     })
 
     it('turns the session of the old shape into the new one', () => {

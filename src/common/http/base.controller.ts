@@ -7,7 +7,7 @@ import { TokenError, verifySessionToken } from '@modules/authentication/helpers/
 import { MembershipResolver } from '@modules/organizations/helpers/membership-resolver'
 import { UserRepository } from '@modules/users/repositories'
 import { OrgRole } from '@common/db/org-role'
-import { readCurrentSession, readRequestContext } from './client-context'
+import { readRequestContext } from './client-context'
 import { AuthScheme, HttpHeader } from './http-status'
 import { json } from './response'
 import { HttpRequest, HttpResponse, Route, RouteContext } from './types'
@@ -44,8 +44,6 @@ export abstract class BaseController implements Controller {
                 if (route.can && !context.actor.can(...route.can)) throw new HttpError({ statusCode: HttpStatus.FORBIDDEN, errorMessage: ErrorMessage.FORBIDDEN, errorDetails: { required: route.can } })
             }
 
-            context.currentUser = context.actor
-
             return await route.handler(context)
         } catch (error: any) {
             return this.toResponse(error)
@@ -61,8 +59,6 @@ export abstract class BaseController implements Controller {
             ip: request.ip,
             requestContext: readRequestContext(request),
         } as RouteContext
-
-        Object.defineProperty(context, 'currentSession', { get: () => readCurrentSession(request), enumerable: false })
 
         return context
     }

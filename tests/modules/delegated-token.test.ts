@@ -1,6 +1,7 @@
 import { ObjectId } from 'mongodb'
 import jwt from 'jsonwebtoken'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { Permission, permissions } from '@common/base/permission'
 import { defineRole, roles } from '@common/base/role-catalog'
 import { OrgRole } from '@common/db/org-role'
@@ -16,7 +17,7 @@ const rules: DelegationRule[] = [
     { permission: 'agents.configure', scope: 'configure' },
 ]
 
-const user = (role: OrgRole, productRoles: string[] = []) => CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com' }).setActiveOrganization(new ObjectId().toHexString(), role, productRoles)
+const user = (role: OrgRole, productRoles: string[] = []) => actorFor({ _id: new ObjectId(), email: 'a@mail.com' }, new ObjectId().toHexString(), role, productRoles)
 
 describe('delegated tokens', () => {
     beforeAll(() => {

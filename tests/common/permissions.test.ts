@@ -1,11 +1,12 @@
 import { ObjectId } from 'mongodb'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { Permission, permissions } from '@common/base/permission'
 import { defineRole, roles } from '@common/base/role-catalog'
 import { OrgRole } from '@common/db/org-role'
 import { Scope } from '@common/db/scope'
 
-const user = (role: OrgRole, productRoles: string[] = []) => CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com' }).setActiveOrganization(new ObjectId().toHexString(), role, productRoles)
+const user = (role: OrgRole, productRoles: string[] = []) => actorFor({ _id: new ObjectId(), email: 'a@mail.com' }, new ObjectId().toHexString(), role, productRoles)
 
 describe('roles and permissions', () => {
     beforeEach(() => roles.clear())
@@ -77,7 +78,7 @@ describe('roles and permissions', () => {
         })
 
         it('needs an organization and an authenticated user, and a call with no permission is refused', () => {
-            const personal = CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com' })
+            const personal = actorFor({ _id: new ObjectId(), email: 'a@mail.com' })
 
             expect(() => Scope.allow(personal, Permission.BILLING_READ)).toThrow(expect.objectContaining({ statusCode: 400 }))
             expect(() => Scope.allow(undefined, Permission.BILLING_READ)).toThrow(expect.objectContaining({ statusCode: 401 }))

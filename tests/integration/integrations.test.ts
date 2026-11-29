@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { configure, resetConfig } from '@common/config'
 import { OrgRole, Scope } from '@common/db'
 import { eventBus } from '@common/events'
@@ -24,7 +25,7 @@ jest.mock('@common/db/mongo-db.client', () => ({
 const organizationId = new ObjectId().toHexString()
 const otherOrganizationId = new ObjectId().toHexString()
 
-const userIn = (orgId: string, role: OrgRole = OrgRole.OWNER, roles: string[] = []): CurrentUser => CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com', firstName: 'Ana' }).setActiveOrganization(orgId, role, roles)
+const userIn = (orgId: string, role: OrgRole = OrgRole.OWNER, roles: string[] = []): Actor => actorFor({ _id: new ObjectId(), email: 'a@mail.com', firstName: 'Ana' }, orgId, role, roles)
 
 const storedToken = (): string => {
     const [doc] = fakeMongo.collection('integrations').docs
@@ -176,7 +177,7 @@ describe('integrations', () => {
 
     describe('oauth purpose', () => {
         const handler = (onCompleted = jest.fn(async () => undefined)) => new IntegrationPurposeHandler({ appUrl: 'https://app.example.com/', returnPath: '/settings', onCompleted })
-        const completed = (user: CurrentUser, extra = {}) => ({
+        const completed = (user: Actor, extra = {}) => ({
             actor: user,
             state: { provider: 'google', purpose: 'integration', service: 'gmail', redirectUri: 'x', codeVerifier: 'v', expiresAt: 0 },
             result: { accountId: 'g-1', handle: 'ana@gmail.com', accessToken: 'a', refreshToken: 'r', scopes: ['gmail'], ...extra },

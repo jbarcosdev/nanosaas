@@ -5,7 +5,8 @@ import { OrgRole } from '@common/db'
 import { BaseController, createApiHandler, json, Route } from '@common/http'
 import { setErrorReporter } from '@common/error/error-reporter'
 import { createOrganization, assignMemberRoles, createInvitation, acceptInvitation } from '@modules/organizations'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { signToken } from '@modules/authentication/helpers/tokens'
 import { fakeMongo } from '../support/fake-mongo-client'
 
@@ -35,18 +36,18 @@ const call = (routeKey: string, options: { token?: string, headers?: Record<stri
     requestContext: { requestId: 'r-1', http: { method: 'GET', sourceIp: '9.9.9.9' } },
 })
 
-const tokenOf = (user: CurrentUser) => signToken({ audience: 'session', subject: user.userId!, expiresIn: 60 }).token
+const tokenOf = (user: Actor) => signToken({ audience: 'session', subject: user.userId!, expiresIn: 60 }).token
 
-const makeUser = async (email: string): Promise<CurrentUser> => {
+const makeUser = async (email: string): Promise<Actor> => {
     const { insertedId } = await fakeMongo.collection('users').insertOne({ email, role: 'user' })
 
-    return CurrentUser.fromJSON({ _id: insertedId, email })
+    return actorFor({ _id: insertedId, email })
 }
 
 describe('http', () => {
-    let owner: CurrentUser
-    let accountant: CurrentUser
-    let developer: CurrentUser
+    let owner: Actor
+    let accountant: Actor
+    let developer: Actor
     let orgId: string
 
     beforeEach(async () => {
@@ -60,7 +61,7 @@ describe('http', () => {
         orgId = (await createOrganization({ actor: owner, payload: { name: 'Mesa' } }))._id
 
         for (const [user, role] of [[accountant, 'accountant'], [developer, 'developer']] as const) {
-            const { token } = await createInvitation({ actor: owner, organizationId: orgId, payload: { email: user.email } })
+            const { token } = await createInvitation({ actor: owner, organizationId: orgId, payload: { email: user.profile?.email } })
             await acceptInvitation({ actor: user, payload: { token } })
             await assignMemberRoles({ actor: owner, organizationId: orgId, userId: user.userId, payload: { roles: [role] } })
         }

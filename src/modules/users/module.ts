@@ -1,4 +1,3 @@
-import { normalizeParams } from '@common/base/params'
 import { CreateUserUseCase, Params as CParams, Output as COutput } from './use-cases/create-user.use-case'
 import { UpdateUserUseCase, Params as UParams, Output as UOutput } from './use-cases/update-user.use-case'
 import { GetUserByIdUseCase, Params as GParams, Output as GOutput } from './use-cases/get-user-by-id.use-case'
@@ -8,30 +7,30 @@ import { ChangePasswordUseCase, Params as PParams, Output as POutput } from './u
 
 export async function createUser (props: CParams): Promise<COutput> {
     const createUserUseCase = new CreateUserUseCase()
-    return createUserUseCase.execute(normalizeParams(props))
+    return createUserUseCase.execute(props)
 }
 
 export async function updateUser (props: UParams): Promise<UOutput> {
     const updateUserUseCase = new UpdateUserUseCase()
-    return updateUserUseCase.execute(normalizeParams(props))
+    return updateUserUseCase.execute(props)
 }
 
 export async function getUserById (props: GParams): Promise<GOutput> {
     const getUserByIdUseCase = new GetUserByIdUseCase()
-    return getUserByIdUseCase.execute(normalizeParams(props))
+    return getUserByIdUseCase.execute(props)
 }
 
 export async function ListUsersByProps (props: LParams): Promise<LOutput> {
     const listUsersByPropsUseCase = new ListUsersByPropsUseCase()
-    return listUsersByPropsUseCase.execute(normalizeParams(props))
+    return listUsersByPropsUseCase.execute(props)
 }
 
 export async function deleteUser (props: DParams): Promise<DOutput> {
     const deleteUserUseCase = new DeleteUserUseCase()
-    return deleteUserUseCase.execute(normalizeParams(props))
+    return deleteUserUseCase.execute(props)
 }
 
 export async function changePassword (props: PParams): Promise<POutput> {
     const changePasswordUseCase = new ChangePasswordUseCase()
-    return changePasswordUseCase.execute(normalizeParams(props))
+    return changePasswordUseCase.execute(props)
 }

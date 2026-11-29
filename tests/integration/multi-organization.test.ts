@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb'
 import { Actor } from '@common/base/actor'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
 import { Permission, defineRole, permissions, roles } from '@common/base'
 import { MongoRepository, OrgRole, Scope } from '@common/db'
 import { eventBus } from '@common/events'

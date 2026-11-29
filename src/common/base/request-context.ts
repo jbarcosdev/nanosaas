@@ -1,5 +1,5 @@
 import { getCountry, getTimezone } from 'iso-data'
-import { ClientEnvironment, ClientType, CurrentSessionProps, DevicePlatform, DeviceScreen } from './current-session'
+import { ClientEnvironment, ClientType, LegacyClientContext, DevicePlatform, DeviceScreen } from './legacy-client-context'
 
 export interface ClientInfo {
     type?: ClientType
@@ -67,7 +67,7 @@ export class RequestContext {
         return new RequestContext({ ...props.client }, { ...props.situation }, { ...props.request })
     }
 
-    toLegacy (): CurrentSessionProps {
+    toLegacy (): LegacyClientContext {
         return {
             clientType: this.client.type,
             environment: this.client.environment,
@@ -79,7 +79,7 @@ export class RequestContext {
         }
     }
 
-    static fromLegacy (legacy: CurrentSessionProps = {}): RequestContext {
+    static fromLegacy (legacy: LegacyClientContext = {}): RequestContext {
         return new RequestContext(
             { type: legacy.clientType, environment: legacy.environment, app: legacy.app, device: legacy.device },
             { timezone: legacy.location?.timezone, country: legacy.location?.country, locale: legacy.preferences?.locale, theme: legacy.preferences?.appTheme },
@@ -97,7 +97,7 @@ export class RequestContext {
 
         const reported = isPlainObject(parsed) ? parsed : {}
         const isLegacy = LEGACY_KEYS.some(key => key in reported)
-        const context = isLegacy ? RequestContext.fromLegacy(reported as CurrentSessionProps) : RequestContext.fromJSON(reported as RequestContextProps)
+        const context = isLegacy ? RequestContext.fromLegacy(reported as LegacyClientContext) : RequestContext.fromJSON(reported as RequestContextProps)
 
         context.request = { ...observed }
         if (context.situation.timezone && !context.situation.country) context.situation.country = getTimezone(context.situation.timezone)?.countryCode

@@ -1,8 +1,8 @@
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { configure, getCollectionPrefix, resetConfig } from '@common/config'
 import { Collection, collectionName, ensureIndexes, MongoRepository, Scope } from '@common/db'
 import { eventBus } from '@common/events'
-import { Actor } from '@common/base/actor'
 import { getContextConfigs, runWithConfigs } from '@common/utils/config-context'
 import { login, register } from '@modules/authentication'
 import { saveSubscription } from '@modules/billing'
@@ -81,13 +81,6 @@ describe('collection prefix', () => {
 
         expect(db.collection).toHaveBeenCalledWith('ol_users')
         expect(USER_INDEXES[0].collection).toBe('users')
-    })
-
-    it('is used also to load the user of the old CurrentUser', async () => {
-        configure({ collectionPrefix: 'ol_' })
-        const { insertedId } = await fakeMongo.collection('ol_users').insertOne({ email: 'ana@mail.com' })
-
-        expect((await CurrentUser.asyncFromDB(insertedId.toHexString()))?.email).toBe('ana@mail.com')
     })
 
     it('is read from the variables of the solution, and a tenant can have its own', () => {

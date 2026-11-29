@@ -5,7 +5,7 @@ import { Permission, defineRole, roles } from '@common/base'
 import { configure, resetConfig } from '@common/config'
 import { Scope, OrgRole } from '@common/db'
 import { BaseController, createApiHandler, json, HttpStatus, Route } from '@common/http'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
 import { eventBus } from '@common/events'
 import { acceptInvitation, assignMemberRoles, createInvitation, createOrganization, listOrganizations, membershipCache, removeMember, ensurePersonalOrganization } from '@modules/organizations'
 import { getBillingAccount } from '@modules/billing'
@@ -66,8 +66,8 @@ describe('Actor', () => {
         expect(Actor.fromClaims({ userId: 'u1' }).withProfile({ role: 'user' }).isAdmin()).toBe(false)
     })
 
-    it('can be made from a CurrentUser of the old pattern', () => {
-        const old = CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com' }).setActiveOrganization('org-1', OrgRole.ADMIN)
+    it('can be made from a Actor of the old pattern', () => {
+        const old = actorFor({ _id: new ObjectId(), email: 'a@mail.com' }, 'org-1', OrgRole.ADMIN)
 
         expect(Actor.from(old)).toMatchObject({ userId: old.userId, activeOrganizationId: 'org-1', activeOrganizationRole: OrgRole.ADMIN })
         expect(Actor.from(old).can(Permission.BILLING_MANAGE)).toBe(true)
@@ -82,52 +82,15 @@ describe('Actor', () => {
     })
 })
 
-describe('the old names keep working until 0.3.0', () => {
-    beforeEach(() => {
-        fakeMongo.reset()
-        eventBus.clear()
-    })
-
-    it('accepts currentUser in the functions of the modules, as an alias of actor', async () => {
-        const { id } = await makeUser('ana@mail.com', 'Ana')
-        const old = CurrentUser.fromJSON({ _id: new ObjectId(id), email: 'ana@mail.com' })
-
-        const list = await listOrganizations({ currentUser: old })
-
-        expect(list).toHaveLength(1)
-        expect(list[0].personal).toBe(true)
-    })
-
-    it('accepts currentSession in the functions of the modules, as an alias of requestContext', async () => {
-        const { id } = await makeUser('ana@mail.com')
-        const organization = await createOrganization({ actor: Actor.fromClaims({ userId: id }), payload: { name: 'Mesa' } })
-        const old = CurrentUser.fromJSON({ _id: new ObjectId(id), email: 'ana@mail.com' }).setActiveOrganization(organization._id, OrgRole.OWNER)
-
-        const account = await getBillingAccount({ currentUser: old })
-
-        expect(account.billingId).toBeDefined()
-    })
-
-    it('gives the actor when both are sent', async () => {
-        const a = await makeUser('a@mail.com', 'Alice')
-        const b = await makeUser('b@mail.com', 'Bob')
-
-        const list = await listOrganizations({ actor: a.actor, currentUser: CurrentUser.fromJSON({ _id: new ObjectId(b.id), email: 'b@mail.com' }) })
-
-        expect(list[0].name).toBe('Alice')
-    })
-})
-
 class ProbeController extends BaseController {
     protected routes: Record<string, Route> = {
         'GET /plain': { handler: async ({ actor }) => json(HttpStatus.OK, { id: actor!.userId, hasProfile: Boolean(actor!.profile), organization: actor!.activeOrganizationId ?? null }) },
         'GET /profile': { loadUser: true, handler: async ({ actor }) => json(HttpStatus.OK, { email: actor!.profile?.email }) },
         'GET /org': { can: [Permission.ORGANIZATION_READ], handler: async ({ actor, organization }) => json(HttpStatus.OK, { id: actor!.activeOrganizationId, role: organization!.role }) },
-        'GET /old': { loadUser: true, handler: async ({ currentUser, currentSession }) => json(HttpStatus.OK, { same: currentUser?.userId, version: currentSession.app?.version }) },
     }
 }
 
-const handler = createApiHandler([{ routes: ['GET /plain', 'GET /profile', 'GET /org', 'GET /old'], load: async () => new ProbeController() }])
+const handler = createApiHandler([{ routes: ['GET /plain', 'GET /profile', 'GET /org'], load: async () => new ProbeController() }])
 
 const call = (routeKey: string, token: string, headers: Record<string, string> = {}) => handler({ routeKey, headers: { authorization: `Bearer ${token}`, ...headers }, requestContext: { http: { method: 'GET', sourceIp: '1.1.1.1' } } })
 
@@ -242,14 +205,6 @@ describe('reads of the database per request', () => {
 
         expect((await call('GET /org', tokenOf(id))).statusCode).toBe(400)
         expect((await call('GET /org', tokenOf(id), { 'x-organization-id': new ObjectId().toHexString() })).statusCode).toBe(404)
-    })
-
-    it('keeps currentUser and currentSession in the routes, as aliases', async () => {
-        const { id } = await makeUser('ana@mail.com')
-
-        const response = await call('GET /old', tokenOf(id), { 'x-client-context': JSON.stringify({ client: { app: { version: '9' } } }) })
-
-        expect(JSON.parse(response.body!)).toEqual({ same: id, version: '9' })
     })
 })
 

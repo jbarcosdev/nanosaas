@@ -1,6 +1,5 @@
 import { SessionClaims } from '@modules/authentication/helpers/tokens'
 import { Actor, ActorLike } from '@common/base/actor'
-import { CurrentSession } from '@common/base/current-session'
 import { RequestContext } from '@common/base/request-context'
 import { OrgRole } from '@common/db/org-role'
 
@@ -32,10 +31,6 @@ export interface RouteContext {
     session?: SessionClaims
     requestContext: RequestContext
     actor?: Actor
-    /** @deprecated Use requestContext. Removed in 0.3.0. */
-    currentSession: CurrentSession
-    /** @deprecated Use actor. Removed in 0.3.0. */
-    currentUser?: ActorLike
     organization?: { id: string, role: OrgRole, roles: string[], permissions: string[] }
 }
 

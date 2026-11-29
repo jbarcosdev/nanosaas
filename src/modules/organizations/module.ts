@@ -1,4 +1,3 @@
-import { normalizeParams } from '@common/base/params'
 import { CreateOrganizationUseCase, Params as CParams, Output as COutput } from './use-cases/create-organization.use-case'
 import { ListOrganizationsUseCase, Params as LParams, Output as LOutput } from './use-cases/list-organizations.use-case'
 import { GetOrganizationUseCase, Params as GParams, Output as GOutput } from './use-cases/get-organization.use-case'
@@ -19,85 +18,85 @@ import { RemoveUserMembershipsUseCase, Params as TParams, Output as TOutput } fr
 
 export async function createOrganization (props: CParams = {} as CParams): Promise<COutput> {
     const useCase = new CreateOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function listOrganizations (props: LParams = {} as LParams): Promise<LOutput> {
     const useCase = new ListOrganizationsUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function getOrganization (props: GParams = {} as GParams): Promise<GOutput> {
     const useCase = new GetOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function updateOrganization (props: UParams = {} as UParams): Promise<UOutput> {
     const useCase = new UpdateOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function deleteOrganization (props: DParams = {} as DParams): Promise<DOutput> {
     const useCase = new DeleteOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function listOrganizationMembers (props: MParams = {} as MParams): Promise<MOutput> {
     const useCase = new ListMembersUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function changeMemberRole (props: RParams = {} as RParams): Promise<ROutput> {
     const useCase = new ChangeMemberRoleUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function removeMember (props: EParams = {} as EParams): Promise<EOutput> {
     const useCase = new RemoveMemberUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function createInvitation (props: IParams = {} as IParams): Promise<IOutput> {
     const useCase = new CreateInvitationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function listInvitations (props: VParams = {} as VParams): Promise<VOutput> {
     const useCase = new ListInvitationsUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function revokeInvitation (props: KParams = {} as KParams): Promise<KOutput> {
     const useCase = new RevokeInvitationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function lookupInvitation (props: OParams = {} as OParams): Promise<OOutput> {
     const useCase = new LookupInvitationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function acceptInvitation (props: AParams = {} as AParams): Promise<AOutput> {
     const useCase = new AcceptInvitationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function resolveOrganization (props: SParams = {} as SParams): Promise<SOutput> {
     const useCase = new ResolveOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function removeUserMemberships (props: TParams = {} as TParams): Promise<TOutput> {
     const useCase = new RemoveUserMembershipsUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function ensurePersonalOrganization (props: BParams): Promise<BOutput> {
     const useCase = new EnsurePersonalOrganizationUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }
 
 export async function assignMemberRoles (props: ZParams): Promise<ZOutput> {
     const useCase = new AssignMemberRolesUseCase()
-    return useCase.execute(normalizeParams(props))
+    return useCase.execute(props)
 }

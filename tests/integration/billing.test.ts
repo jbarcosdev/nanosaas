@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb'
-import { CurrentUser } from '@common/base/current-user'
+import { actorFor } from '../support/actors'
+import { Actor } from '@common/base/actor'
 import { OrgRole } from '@common/db'
 import { EventBus, eventBus } from '@common/events'
 import { billingPlatforms, createBillingPortal, getBillingAccount, listBillingAccounts, getEntitlement, handleBillingWebhook, listBillingTransactions, recordBillingTransaction, saveSubscription, setBillingProvider, startCheckout, BillingEventType, registerSubscriptionExtension } from '@modules/billing'
@@ -17,10 +18,8 @@ jest.mock('@common/db/mongo-db.client', () => ({
 const organizationId = new ObjectId().toHexString()
 const otherOrganizationId = new ObjectId().toHexString()
 
-const userIn = (orgId: string | undefined, role: OrgRole = OrgRole.OWNER, productRoles: string[] = []): CurrentUser => {
-    const user = CurrentUser.fromJSON({ _id: new ObjectId(), email: 'a@mail.com' })
-
-    return orgId ? user.setActiveOrganization(orgId, role, productRoles) : user
+const userIn = (orgId: string | undefined, role: OrgRole = OrgRole.OWNER, productRoles: string[] = []): Actor => {
+    return actorFor({ _id: new ObjectId(), email: 'a@mail.com' }, orgId, role, productRoles)
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
