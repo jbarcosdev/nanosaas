@@ -1,6 +1,6 @@
 # nanosaas
 
-[![npm](https://img.shields.io/npm/v/nanosaas/beta)](https://www.npmjs.com/package/nanosaas)
+[![npm](https://img.shields.io/npm/v/nanosaas)](https://www.npmjs.com/package/nanosaas)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D22-green)](package.json)
 
@@ -8,7 +8,7 @@ The core of a multitenant SaaS backend, as a package. Users, authentication, org
 
 Every SaaS starts by rewriting the same base: accounts, sessions, teams, roles, subscriptions. nanosaas is that base, built **organization first**, so the day you need teams you do not need a migration.
 
-> **Status: beta.** The API can still change before 1.0. Pin the version and read the [changelog](CHANGELOG.md) when you upgrade.
+> **Status: 0.x.** The API can still change before 1.0. Pin the version and read the [changelog](CHANGELOG.md) when you upgrade.
 
 ## Features
 

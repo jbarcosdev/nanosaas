@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0-beta.6
+## 0.1.0
+
+First stable release. It carries what was added since beta.5 and removes the names that were deprecated during the betas, so the API starts clean.
 
 - `changePassword` can ask for the current password (`requireCurrentPassword: true` and `currentPassword`): 400 `CURRENT_PASSWORD_REQUIRED` or `INVALID_CURRENT_PASSWORD`, and with `rateLimit: true` the wrong attempts are limited by account (`RateLimitScope.CHANGE_PASSWORD_ACCOUNT`, 5 in 15 minutes, then 429).
 - `AuthEventType.PASSWORD_CHANGED` (a password was changed, by the user or by a reset) and `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`).

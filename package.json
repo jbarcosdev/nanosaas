@@ -81,8 +81,7 @@
         "CHANGELOG.md"
     ],
     "publishConfig": {
-        "access": "public",
-        "tag": "beta"
+        "access": "public"
     },
     "packageManager": "yarn@4.14.1",
     "scripts": {
@@ -90,7 +89,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.test.json",
         "prepublishOnly": "yarn build",
         "check-size": "npm pack --dry-run",
-        "release": "npm version prerelease --preid=beta && npm publish",
+        "release": "npm version patch && npm publish",
         "push": "git push --follow-tags",
         "test": "jest",
         "test:watch": "jest --watch",
