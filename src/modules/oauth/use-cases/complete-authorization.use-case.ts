@@ -52,7 +52,7 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
         try {
             const result = await adapter.exchangeCode({ code, service: oauthState.service, redirectUri: oauthState.redirectUri, codeVerifier: oauthState.codeVerifier })
 
-            const failure = this.validate(adapter.missingScopes(oauthState.service, result.scopes), result)
+            const failure = this.validate(adapter.missingScopes(oauthState.service, result.scopes), result, handler.requiresRefreshToken !== false)
             if (failure) return fail(failure)
 
             return await handler.complete({ result, state: oauthState, actor, requestContext })
@@ -78,9 +78,9 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
         }
     }
 
-    private validate (missingScopes: string[], result: OAuthResult): OAuthFailure | undefined {
+    private validate (missingScopes: string[], result: OAuthResult, requiresRefreshToken: boolean): OAuthFailure | undefined {
         if (!result.accountId || !result.handle || !result.accessToken) return OAuthFailure.AUTH_ERROR
-        if (!result.refreshToken) return OAuthFailure.AUTH_ERROR
+        if (requiresRefreshToken && !result.refreshToken) return OAuthFailure.AUTH_ERROR
         if (missingScopes.length) return OAuthFailure.MISSING_SCOPES
 
         return undefined

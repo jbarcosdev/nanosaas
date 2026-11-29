@@ -3,6 +3,7 @@ import { AuthorizationRequest, CompletedAuthorization, FailedAuthorization, Prep
 export interface OAuthPurposeHandler {
     readonly purpose: string
     readonly requiresUser: boolean
+    readonly requiresRefreshToken?: boolean
     prepare (request: AuthorizationRequest): Promise<PreparedAuthorization>
     complete (input: CompletedAuthorization): Promise<string>
     failure (input: FailedAuthorization): string

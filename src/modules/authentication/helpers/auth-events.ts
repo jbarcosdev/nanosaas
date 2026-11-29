@@ -14,4 +14,5 @@ export interface AuthEventPayload {
     userFound?: boolean
     locked?: boolean
     ipAddress?: string
+    provider?: string
 }

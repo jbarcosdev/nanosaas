@@ -4,6 +4,7 @@ import { RequestContext } from '@common/base/request-context'
 export enum OAuthProvider {
     GOOGLE = 'google',
     MICROSOFT = 'microsoft',
+    GITHUB = 'github',
 }
 
 export enum OAuthPurpose {
@@ -24,6 +25,7 @@ export enum OAuthFailure {
     AUTH_ERROR = 'auth_error',
     ACCESS_DENIED = 'access_denied',
     MISSING_SCOPES = 'missing_scopes',
+    EMAIL_NOT_VERIFIED = 'email_not_verified',
     FAILED = 'link_failed',
 }
 
@@ -42,6 +44,8 @@ export interface OAuthResult {
     accountId: string
     handle: string
     name?: string
+    email?: string
+    emailVerified?: boolean
     accessToken: string
     refreshToken?: string
     expiresAt?: Date

@@ -28,11 +28,13 @@ export class GoogleOAuthProvider extends OAuth2Provider {
         return secretManager.get('GOOGLE_CLIENT_SECRET')
     }
 
-    protected extraAuthorizationParams (_params: AuthorizationUrlParams): Record<string, string> {
+    protected extraAuthorizationParams (params: AuthorizationUrlParams): Record<string, string> {
+        if (params.service === OAuthService.LOGIN) return {}
+
         return { access_type: 'offline', prompt: 'consent' }
     }
 
     protected profileOf (claims: Record<string, any>) {
-        return { accountId: claims.sub, handle: claims.email, name: claims.name }
+        return { accountId: claims.sub, handle: claims.email, name: claims.name, email: claims.email, emailVerified: claims.email_verified === true || claims.email_verified === 'true' }
     }
 }

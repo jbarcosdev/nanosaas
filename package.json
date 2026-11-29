@@ -1,6 +1,6 @@
 {
     "name": "nanosaas",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Core framework for multitenant SaaS backends: users, authentication, organizations, billing, OAuth integrations and a scoped MongoDB repository, as ready to use functions",
     "author": {
         "name": "Jose Barcos",

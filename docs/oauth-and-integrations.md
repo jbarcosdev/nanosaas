@@ -8,9 +8,18 @@ One flow (authorization code with PKCE) for every provider and every purpose. `s
 
 Routes are yours; the callback must be `<apiBaseUrl>/oauth/<provider>/callback`.
 
-- Provider: `GoogleOAuthProvider`, `MicrosoftOAuthProvider` (client id and secret from `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` or the constructor). Extend `OAuth2Provider` and `oauthProviders.register()` for another. Pass `services` to add scopes of a new service to an existing provider.
+- Provider: `GoogleOAuthProvider`, `MicrosoftOAuthProvider` `GitHubOAuthProvider` (client id and secret from `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` or the constructor). Extend `OAuth2Provider` and `oauthProviders.register()` for another. Pass `services` to add scopes of a new service to an existing provider.
 - Service: what is asked of the provider (`login`, `gmail`, `gcalendar`, `gdrive`, `outlook`), each with its scopes and the required ones. The granted scopes are checked.
-- Purpose: what happens with the result (`oauthPurposes.register(handler)` with `prepare`, `complete`, `failure`, `requiresUser`). `integration` is provided; `login` (social login) is not implemented yet.
+- Purpose: what happens with the result (`oauthPurposes.register(handler)` with `prepare`, `complete`, `failure`, `requiresUser`). `integration` and `login` are provided.
+
+## Social login
+
+`registerLoginPurpose({ appUrl, returnPath, localized, onPrepare, onRegistered, redirectUrl })` (`nanosaas/authentication`) registers the `login` purpose. Start it with `startAuthorization({ provider: 'google', payload: { purpose: 'login', service: 'login' } })`, with no actor.
+
+- The provider must give an `email` and say it is verified (`OAuthResult.emailVerified`). Google: the `email_verified` claim. Microsoft (outlook.com, hotmail and work accounts alike): verified for personal accounts, and for work or school accounts only when the optional claim `xms_edov` is enabled in the app registration. GitHub: the primary email, when GitHub marks it verified (the app needs the `user:email` scope, which the `login` service asks for), and only the `login` service exists; otherwise the redirect is `<base>/error?message=email_not_verified` and nothing is created or linked.
+- A user with that email logs in; an unknown one is registered (random password, default preferences, personal organization) and `AuthEventType.USER_REGISTERED` is published, then `LOGIN_SUCCEEDED` with the `provider`.
+- A refresh token from the provider is not needed and consent is not forced.
+- By default it redirects to `<appUrl>/<language><returnPath ?? '/login'>/success#accessToken=..&refreshToken=..&expiresIn=..&refreshExpiresAt=..`; the fragment never reaches a server. Pass `redirectUrl(session, user, input)` to deliver the session another way (a cookie, a one time code).
 
 ## Integrations
 

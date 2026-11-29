@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Social login: `registerLoginPurpose` (`nanosaas/authentication`) registers the `login` OAuth purpose. It logs in the user of a verified email or registers a new one with its personal organization, and redirects with the session. See [OAuth](docs/oauth-and-integrations.md).
+- Social login with Microsoft (outlook.com, hotmail and work accounts) and GitHub: new `GitHubOAuthProvider` (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OAuthProvider.GITHUB`), registered by default. The Microsoft `login` service no longer asks for `offline_access` or `User.Read`.
+- `OAuthResult.email` and `emailVerified`, filled by the three providers. The login purpose uses `email`, not `handle`; `OAuthFailure.EMAIL_NOT_VERIFIED`; `OAuthPurposeHandler.requiresRefreshToken` (default `true`, `false` for login); `AuthEventPayload.provider`.
+- `GoogleOAuthProvider` no longer asks for offline access and consent in the `login` service.
+
 ## 0.1.0
 
 First stable release. It carries what was added since beta.5 and removes the names that were deprecated during the betas, so the API starts clean.
