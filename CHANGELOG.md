@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Avatar of the user and of the organization: `avatarUrl` is a field of `User` and `Organization` (an https URL of up to 2048 characters) and `OrganizationView` carries it. `setUserAvatar` and `removeUserAvatar` (`nanosaas/users`) change it for the user themselves, or for a trusted flow with a `scope`; `setOrganizationAvatar` and `removeOrganizationAvatar` (`nanosaas/organizations`) need `organization.update`. `updateUser` and `updateOrganization` never write it. `ErrorMessage.INVALID_AVATAR_URL`, and `cleanAvatarUrl` in `@common/helpers`.
+- `OrganizationRepository.update` takes an optional `unset`.
+
 ## 0.3.0
 
 - `OAuthResult.picture`: the URL of the profile photo that the provider gives, filled by Google (the `picture` claim, ignoring the default silhouette of an account without a photo) and GitHub (`avatar_url`). Microsoft leaves it empty because its photo is a binary of Microsoft Graph.

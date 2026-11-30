@@ -10,6 +10,7 @@ export enum ErrorMessage {
     INTEGRATION_REVOKED = '{{integration_revoked}}',
     INTERNAL_ERROR = '{{internal_error}}',
     INVALID_ACTIVITY_TYPE = '{{invalid_activity_type}}',
+    INVALID_AVATAR_URL = '{{invalid_avatar_url}}',
     INVALID_BILLING_ACCOUNT_STATUS = '{{invalid_billing_account_status}}',
     INVALID_BILLING_PLATFORM = '{{invalid_billing_platform}}',
     INVALID_BILLING_TRANSACTION_VALUE = '{{invalid_billing_transaction_value}}',

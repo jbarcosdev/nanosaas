@@ -19,6 +19,7 @@ export interface UserProps extends BaseEntityProps, UserExtensionProps {
     middleName?: string
     lastName?: string
     email?: string
+    avatarUrl?: string
     password?: string
     role?: string
     preferences?: UserPreferencesProps
@@ -34,6 +35,8 @@ export class User extends BaseEntity {
     public clearedFields: Record<string, ''> = {}
 
     public role?: string
+
+    public avatarUrl?: string
 
     constructor (
         public readonly props: UserProps,
@@ -64,6 +67,8 @@ export class User extends BaseEntity {
             json.properties && typeof json.properties === 'object' ? { ...json.properties } : undefined,
         )
 
+        user.avatarUrl = BaseEntity.toText(json.avatarUrl)
+
         applyExtensions(user, json, userExtensions)
 
         return user
@@ -76,6 +81,7 @@ export class User extends BaseEntity {
             firstName: this.firstName,
             lastName: this.lastName,
             email: this.email,
+            avatarUrl: this.avatarUrl,
             password: this.password,
             role: this.role,
             preferences: this.preferences?.toJSON(),

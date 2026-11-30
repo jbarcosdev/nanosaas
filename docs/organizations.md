@@ -1,13 +1,15 @@
 # Organizations
 
-`nanosaas/organizations`: `createOrganization`, `listOrganizations`, `getOrganization`, `updateOrganization`, `deleteOrganization`, `ensurePersonalOrganization`, `resolveOrganization`, members (`listOrganizationMembers`, `changeMemberRole`, `removeMember`), invitations (`createInvitation`, `listInvitations`, `revokeInvitation`, `lookupInvitation`, `acceptInvitation`) and `removeUserMemberships`.
+`nanosaas/organizations`: `createOrganization`, `listOrganizations`, `getOrganization`, `updateOrganization`, `deleteOrganization`, `ensurePersonalOrganization`, `resolveOrganization`, members (`listOrganizationMembers`, `changeMemberRole`, `removeMember`), invitations (`createInvitation`, `listInvitations`, `revokeInvitation`, `lookupInvitation`, `acceptInvitation`), `removeUserMemberships` and the avatar (`setOrganizationAvatar`, `removeOrganizationAvatar`).
+
+The organization has an `avatarUrl` (an https URL of up to 2048 characters) that comes back in `OrganizationView` from `createOrganization`, `listOrganizations`, `getOrganization` and `updateOrganization`. `setOrganizationAvatar({ organizationId, payload: { avatarUrl }, actor })` and `removeOrganizationAvatar({ organizationId, actor })` need `organization.update`, and `updateOrganization` ignores `avatarUrl`. An address that is not https answers 400 `INVALID_AVATAR_URL`.
 
 Base roles: `OrgRole.OWNER`, `ADMIN`, `MEMBER`, plus the roles of the product that a member can carry (`assignMemberRoles`). See [roles and permissions](permissions.md).
 
 | Action | Permission |
 |---|---|
 | view the organization, list members | `organization.read`, `members.read` (every member) |
-| rename | `organization.update` |
+| rename, set or remove the avatar | `organization.update` |
 | invite, list and revoke invitations, assign roles of the product | `members.manage` |
 | invite an admin, change base roles | `ownership.manage` (owner) |
 | remove a member | `members.manage` (an admin cannot remove another admin) or the member themself |

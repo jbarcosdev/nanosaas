@@ -4,6 +4,8 @@ import { GetUserByIdUseCase, Params as GParams, Output as GOutput } from './use-
 import { ListUsersByPropsUseCase, Params as LParams, Output as LOutput } from './use-cases/list-users-by-props.use-case'
 import { DeleteUserUseCase, Params as DParams, Output as DOutput } from './use-cases/delete-user.use-case'
 import { ChangePasswordUseCase, Params as PParams, Output as POutput } from './use-cases/change-password.use-case'
+import { SetUserAvatarUseCase, Params as SAParams, Output as SAOutput } from './use-cases/set-user-avatar.use-case'
+import { RemoveUserAvatarUseCase, Params as RAParams, Output as RAOutput } from './use-cases/remove-user-avatar.use-case'
 
 export async function createUser (props: CParams): Promise<COutput> {
     const createUserUseCase = new CreateUserUseCase()
@@ -33,4 +35,14 @@ export async function deleteUser (props: DParams): Promise<DOutput> {
 export async function changePassword (props: PParams): Promise<POutput> {
     const changePasswordUseCase = new ChangePasswordUseCase()
     return changePasswordUseCase.execute(props)
+}
+
+export async function setUserAvatar (props: SAParams): Promise<SAOutput> {
+    const setUserAvatarUseCase = new SetUserAvatarUseCase()
+    return setUserAvatarUseCase.execute(props)
+}
+
+export async function removeUserAvatar (props: RAParams): Promise<RAOutput> {
+    const removeUserAvatarUseCase = new RemoveUserAvatarUseCase()
+    return removeUserAvatarUseCase.execute(props)
 }

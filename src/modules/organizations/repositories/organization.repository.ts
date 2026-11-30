@@ -32,8 +32,8 @@ export class OrganizationRepository {
         return await this.organizations.findOne({ where: { ownerId: this.organizations.parseId(userId), personal: true }, scope: scope() })
     }
 
-    async update (organizationId: string, set: Record<string, unknown>): Promise<OrganizationProps | null> {
-        return await this.organizations.patchOne({ where: { _id: this.organizations.parseId(organizationId) }, set, scope: scope() })
+    async update (organizationId: string, set: Record<string, unknown>, unset?: Record<string, unknown>): Promise<OrganizationProps | null> {
+        return await this.organizations.patchOne({ where: { _id: this.organizations.parseId(organizationId) }, set, ...(unset ? { unset } : {}), scope: scope() })
     }
 
     async findById (organizationId: string): Promise<OrganizationProps | null> {

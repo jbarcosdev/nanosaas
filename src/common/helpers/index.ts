@@ -1,3 +1,4 @@
+export * from './avatar-url'
 export * from './escape-regex'
 export * from './extract-json-from-text'
 export * from './sanitize-string'

@@ -1,6 +1,6 @@
 # Users and authentication
 
-`nanosaas/users`: `createUser`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `changePassword`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
+`nanosaas/users`: `createUser`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `changePassword`, `setUserAvatar`, `removeUserAvatar`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
 
 `nanosaas/authentication`:
 
@@ -15,6 +15,10 @@
 | `verifySessionToken` | reads an access token |
 | `issueDelegatedToken`, `verifyDelegatedToken` | short lived token with scopes for a control plane that administers isolated tenants, see [permissions](permissions.md) |
 | `revokeToken`, `isTokenRevoked` | generic revoked token list by `jti` |
+
+## Avatar
+
+The user has an `avatarUrl` (an https URL of up to 2048 characters). Your app stores the image wherever it wants and gives nanosaas only the address. `setUserAvatar({ id, payload: { avatarUrl }, actor })` and `removeUserAvatar({ id, actor })` answer the updated user. Only the user changes their own avatar (another user answers 403 and no session 401); a trusted flow without a session, like a social login that copies the photo of the provider, passes `scope: Scope.system(reason)` instead of the actor. An address that is not https answers 400 `INVALID_AVATAR_URL`. `avatarUrl` is never writable through `updateUser`, so a client cannot set it with a profile form.
 
 ## Changing a password and removing fields
 

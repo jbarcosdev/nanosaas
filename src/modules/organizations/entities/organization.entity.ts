@@ -14,6 +14,7 @@ export interface MembershipExtensionValues {}
 
 export interface OrganizationProps extends BaseEntityProps, OrganizationExtensionProps {
     name?: string
+    avatarUrl?: string
     personal?: boolean
     properties?: Record<string, unknown>
 }
@@ -21,6 +22,8 @@ export interface OrganizationProps extends BaseEntityProps, OrganizationExtensio
 export interface Organization extends OrganizationExtensionValues {}
 
 export class Organization extends BaseEntity {
+    public avatarUrl?: string
+
     constructor (
         props: OrganizationProps,
         public name?: string,
@@ -32,13 +35,14 @@ export class Organization extends BaseEntity {
 
     static fromJSON (json: OrganizationProps): Organization {
         const organization = new Organization(json, BaseEntity.toText(json.name), json.personal === true ? true : undefined, json.properties ? { ...json.properties } : undefined)
+        organization.avatarUrl = BaseEntity.toText(json.avatarUrl)
         applyExtensions(organization, json, organizationExtensions)
 
         return organization
     }
 
     toJSON (): OrganizationProps {
-        return { ...extensionsToJSON(this, organizationExtensions), ...super.toJSON(), name: this.name, personal: this.personal, properties: this.properties }
+        return { ...extensionsToJSON(this, organizationExtensions), ...super.toJSON(), name: this.name, avatarUrl: this.avatarUrl, personal: this.personal, properties: this.properties }
     }
 }
 
@@ -86,6 +90,7 @@ export interface InvitationProps extends BaseEntityProps {
 export interface OrganizationView {
     _id: string
     name?: string
+    avatarUrl?: string
     role: OrgRole
     roles: string[]
     permissions: string[]

@@ -2,6 +2,8 @@ import { CreateOrganizationUseCase, Params as CParams, Output as COutput } from 
 import { ListOrganizationsUseCase, Params as LParams, Output as LOutput } from './use-cases/list-organizations.use-case'
 import { GetOrganizationUseCase, Params as GParams, Output as GOutput } from './use-cases/get-organization.use-case'
 import { UpdateOrganizationUseCase, Params as UParams, Output as UOutput } from './use-cases/update-organization.use-case'
+import { SetOrganizationAvatarUseCase, Params as SAParams, Output as SAOutput } from './use-cases/set-organization-avatar.use-case'
+import { RemoveOrganizationAvatarUseCase, Params as RAParams, Output as RAOutput } from './use-cases/remove-organization-avatar.use-case'
 import { DeleteOrganizationUseCase, Params as DParams, Output as DOutput } from './use-cases/delete-organization.use-case'
 import { ListMembersUseCase, Params as MParams, Output as MOutput } from './use-cases/list-members.use-case'
 import { ChangeMemberRoleUseCase, Params as RParams, Output as ROutput } from './use-cases/change-member-role.use-case'
@@ -98,5 +100,15 @@ export async function ensurePersonalOrganization (props: BParams): Promise<BOutp
 
 export async function assignMemberRoles (props: ZParams): Promise<ZOutput> {
     const useCase = new AssignMemberRolesUseCase()
+    return useCase.execute(props)
+}
+
+export async function setOrganizationAvatar (props: SAParams = {} as SAParams): Promise<SAOutput> {
+    const useCase = new SetOrganizationAvatarUseCase()
+    return useCase.execute(props)
+}
+
+export async function removeOrganizationAvatar (props: RAParams = {} as RAParams): Promise<RAOutput> {
+    const useCase = new RemoveOrganizationAvatarUseCase()
     return useCase.execute(props)
 }
