@@ -24,6 +24,7 @@ export interface LoginPurposeOptions {
     returnPath?: string
     localized?: boolean
     onPrepare?: (request: AuthorizationRequest) => Promise<void>
+    allowLogin?: (input: CompletedAuthorization) => Promise<boolean>
     onRegistered?: (input: CompletedAuthorization, user: UserProps) => Promise<void>
     onLogin?: (input: CompletedAuthorization, user: UserProps, registered: boolean) => Promise<void>
     redirectUrl?: (session: SessionTokens, user: UserProps, input: CompletedAuthorization) => string
@@ -54,6 +55,7 @@ export class LoginPurposeHandler implements OAuthPurposeHandler {
         const base = this.baseUrl(state.returnPath, requestContext?.situation?.locale)
 
         if (!result.email || !result.emailVerified) return this.errorUrl(base, OAuthFailure.EMAIL_NOT_VERIFIED)
+        if (this.options.allowLogin && !await this.options.allowLogin(input)) return this.errorUrl(base, OAuthFailure.NOT_ALLOWED)
 
         const scope = Scope.system('social login: the user is not known before the provider answers')
         const found = await this.userRepository.findByEmailWithPassword(result.email, scope)

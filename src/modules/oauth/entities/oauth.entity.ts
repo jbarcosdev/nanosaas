@@ -26,6 +26,7 @@ export enum OAuthFailure {
     ACCESS_DENIED = 'access_denied',
     MISSING_SCOPES = 'missing_scopes',
     EMAIL_NOT_VERIFIED = 'email_not_verified',
+    NOT_ALLOWED = 'not_allowed',
     FAILED = 'link_failed',
 }
 

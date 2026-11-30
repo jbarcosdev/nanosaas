@@ -8,6 +8,7 @@
 - Integrations that belong to a person: a service definition has `ownership` (`IntegrationOwnership.ORGANIZATION` by default, or `USER`). Any member connects, lists, updates and disconnects their own integration of a personal service without `integrations.read` or `integrations.manage`, and nobody else can see or use it, admins included. Integrations of the organization keep their permissions. The listing without a `service` filter returns the own integrations of personal services, plus the ones of the organization for who can read them.
 - `getIntegrationAccessToken` takes `service` as an alternative to `id` (for personal services) and answers the key of an integration with an API key as the `accessToken`.
 - `addOrganizationMember` (`nanosaas/organizations`) adds an existing user to an organization with no invitation, from a person with `members.manage` or from a trusted flow. `OrganizationRepository.addMember` answers whether it added the member.
+- `registerLoginPurpose` takes `allowLogin(input)`, run before any user or session is created; answering `false` redirects to the error page with `OAuthFailure.NOT_ALLOWED`.
 - `registerGroupSubscribers` removes the groups of a member that leaves an organization and the groups of an organization that is deleted. `GROUP_INDEXES` are the specs for `ensureIndexes`, and `Collection.GROUPS` and `Collection.GROUP_MEMBERSHIPS` are the new collections.
 
 ## 0.4.0

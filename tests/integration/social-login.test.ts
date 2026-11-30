@@ -62,6 +62,23 @@ describe('social login', () => {
         ])
     })
 
+    it('lets the app refuse a login before anything is created, for new and existing users', async () => {
+        const allowLogin = jest.fn(async (input: { result: OAuthResult }) => input.result.email!.endsWith('@zainar.com'))
+        const guarded = new LoginPurposeHandler({ appUrl: 'https://app.example.com/', allowLogin })
+
+        const refused = new URL(await guarded.complete({ result: google(), state }))
+
+        expect(refused.pathname).toBe('/en/login/error')
+        expect(refused.searchParams.get('message')).toBe(OAuthFailure.NOT_ALLOWED)
+        expect(fakeMongo.collection('users').docs).toHaveLength(0)
+        expect(fakeMongo.collection('refresh_tokens').docs).toHaveLength(0)
+
+        const accepted = new URL(await guarded.complete({ result: google({ email: 'ana@zainar.com', handle: 'ana@zainar.com' }), state }))
+
+        expect(accepted.pathname).toBe('/en/login/success')
+        expect(fakeMongo.collection('users').docs).toHaveLength(1)
+    })
+
     it('does not call the login hook for an email the provider did not verify', async () => {
         const onLogin = jest.fn(async () => undefined)
 
