@@ -50,6 +50,10 @@
             "types": "./dist/modules/organizations/index.d.ts",
             "default": "./dist/modules/organizations/index.js"
         },
+        "./groups": {
+            "types": "./dist/modules/groups/index.d.ts",
+            "default": "./dist/modules/groups/index.js"
+        },
         "./billing": {
             "types": "./dist/modules/billing/index.d.ts",
             "default": "./dist/modules/billing/index.js"

@@ -65,6 +65,7 @@ Import only what you use.
 | `nanosaas/users` | users, preferences, extensions |
 | `nanosaas/authentication` | register, login, refresh, logout, password reset |
 | `nanosaas/organizations` | organizations, members, invitations, roles |
+| `nanosaas/groups` | groups of the members of an organization |
 | `nanosaas/billing` | accounts, subscriptions, checkout, webhooks |
 | `nanosaas/plans` | plans and limits |
 | `nanosaas/oauth` | OAuth2 PKCE flow, providers and purposes |

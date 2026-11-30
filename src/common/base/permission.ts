@@ -5,6 +5,8 @@ export enum Permission {
     OWNERSHIP_MANAGE = 'ownership.manage',
     MEMBERS_READ = 'members.read',
     MEMBERS_MANAGE = 'members.manage',
+    GROUPS_READ = 'groups.read',
+    GROUPS_MANAGE = 'groups.manage',
     BILLING_READ = 'billing.read',
     BILLING_MANAGE = 'billing.manage',
     INTEGRATIONS_READ = 'integrations.read',

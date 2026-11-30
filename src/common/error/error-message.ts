@@ -6,6 +6,7 @@ export enum ErrorMessage {
     EMAIL_ALREADY_REGISTERED = '{{email_already_registered}}',
     FIELD_CANNOT_BE_REMOVED = '{{field_cannot_be_removed}}',
     FORBIDDEN = '{{forbidden_error}}: {{forbidden_error_details}}',
+    GROUP_NAME_TAKEN = '{{group_name_taken}}',
     INTEGRATION_NOT_FOUND = '{{integration_not_found}}',
     INTEGRATION_REVOKED = '{{integration_revoked}}',
     INTERNAL_ERROR = '{{internal_error}}',

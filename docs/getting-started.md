@@ -32,11 +32,12 @@ import { ensureIndexes } from 'nanosaas/db'
 import { USER_INDEXES } from 'nanosaas/users'
 import { AUTH_INDEXES } from 'nanosaas/authentication'
 import { ORGANIZATION_INDEXES } from 'nanosaas/organizations'
+import { GROUP_INDEXES } from 'nanosaas/groups'
 import { BILLING_INDEXES } from 'nanosaas/billing'
 import { INTEGRATION_INDEXES } from 'nanosaas/integrations'
 import { ACTIVITY_INDEXES } from 'nanosaas/activities'
 
-await ensureIndexes(db, [...USER_INDEXES, ...AUTH_INDEXES, ...ORGANIZATION_INDEXES, ...BILLING_INDEXES, ...INTEGRATION_INDEXES, ...ACTIVITY_INDEXES])
+await ensureIndexes(db, [...USER_INDEXES, ...AUTH_INDEXES, ...ORGANIZATION_INDEXES, ...GROUP_INDEXES, ...BILLING_INDEXES, ...INTEGRATION_INDEXES, ...ACTIVITY_INDEXES])
 ```
 
 Also: `RATE_LIMITS_INDEXES` (`nanosaas/rate-limit`) and `OAUTH_STATES_INDEXES` (`nanosaas/oauth`) are TTL indexes.

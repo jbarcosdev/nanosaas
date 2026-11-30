@@ -4,6 +4,8 @@ export enum Collection {
     ACTIVITIES = 'activities',
     BILLING_ACCOUNTS = 'billing_accounts',
     BILLING_TRANSACTIONS = 'billing_transactions',
+    GROUP_MEMBERSHIPS = 'group_memberships',
+    GROUPS = 'groups',
     INTEGRATIONS = 'integrations',
     INVITATIONS = 'invitations',
     MEMBERSHIPS = 'memberships',

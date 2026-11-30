@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Groups: `nanosaas/groups`, named sets of the members of an organization (marketing, finance, sales). A person can belong to many groups of the organization. `createGroup`, `listGroups`, `getGroup`, `updateGroup`, `deleteGroup`, `listGroupMembers`, `addGroupMember`, `removeGroupMember`, `listGroupsOfUser` and `removeUserGroups`; only members of the organization can join a group, names are unique per organization (case insensitive, 409 `GROUP_NAME_TAKEN`) and `GroupEventType` events are published. See [groups](docs/groups.md).
+- `Permission.GROUPS_READ` (`groups.read`) and `Permission.GROUPS_MANAGE` (`groups.manage`): owners and admins have both, a plain member has none and reads their own groups with `listGroupsOfUser`.
+- `registerGroupSubscribers` removes the groups of a member that leaves an organization and the groups of an organization that is deleted. `GROUP_INDEXES` are the specs for `ensureIndexes`, and `Collection.GROUPS` and `Collection.GROUP_MEMBERSHIPS` are the new collections.
+
 ## 0.4.0
 
 - Avatar of the user and of the organization: `avatarUrl` is a field of `User` and `Organization` (an https URL of up to 2048 characters) and `OrganizationView` carries it. `setUserAvatar` and `removeUserAvatar` (`nanosaas/users`) change it for the user themselves, or for a trusted flow with a `scope`; `setOrganizationAvatar` and `removeOrganizationAvatar` (`nanosaas/organizations`) need `organization.update`. `updateUser` and `updateOrganization` never write it. `ErrorMessage.INVALID_AVATAR_URL`, and `cleanAvatarUrl` in `@common/helpers`.

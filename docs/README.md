@@ -5,6 +5,7 @@
 - [Extensions](extensions.md): add your own fields to users, organizations, integrations, billing and activities.
 - [Users and authentication](users-and-authentication.md)
 - [Organizations](organizations.md)
+- [Groups](groups.md)
 - [Actor and request context](actor-and-context.md)
 - [Roles and permissions](permissions.md)
 - [Tenants](tenants.md)
