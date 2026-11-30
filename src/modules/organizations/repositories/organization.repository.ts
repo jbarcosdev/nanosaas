@@ -73,11 +73,13 @@ export class OrganizationRepository {
         })
     }
 
-    async addMember (organizationId: string | ObjectId | undefined, userId: string, role: OrgRole, roles?: string[]): Promise<void> {
-        if (await this.findMembership(String(organizationId), userId)) return
+    async addMember (organizationId: string | ObjectId | undefined, userId: string, role: OrgRole, roles?: string[]): Promise<boolean> {
+        if (await this.findMembership(String(organizationId), userId)) return false
 
         await this.memberships.createOne({ payload: Membership.fromJSON({ organizationId: this.memberships.parseId(String(organizationId)), userId: this.memberships.parseId(userId), role, roles }).toJSON(), scope: scope() })
         await getMembershipStore().invalidateUser(userId)
+
+        return true
     }
 
     async setRoles (organizationId: string, userId: string, roles: string[]): Promise<boolean> {

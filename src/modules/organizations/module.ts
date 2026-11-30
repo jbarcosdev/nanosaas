@@ -16,6 +16,7 @@ import { AcceptInvitationUseCase, Params as AParams, Output as AOutput } from '.
 import { ResolveOrganizationUseCase, Params as SParams, Output as SOutput } from './use-cases/resolve-organization.use-case'
 import { EnsurePersonalOrganizationUseCase, Params as BParams, Output as BOutput } from './use-cases/ensure-personal-organization.use-case'
 import { AssignMemberRolesUseCase, Params as ZParams, Output as ZOutput } from './use-cases/assign-member-roles.use-case'
+import { AddOrganizationMemberUseCase, Params as XParams, Output as XOutput } from './use-cases/add-organization-member.use-case'
 import { RemoveUserMembershipsUseCase, Params as TParams, Output as TOutput } from './use-cases/remove-user-memberships.use-case'
 
 export async function createOrganization (props: CParams = {} as CParams): Promise<COutput> {
@@ -50,6 +51,11 @@ export async function listOrganizationMembers (props: MParams = {} as MParams): 
 
 export async function changeMemberRole (props: RParams = {} as RParams): Promise<ROutput> {
     const useCase = new ChangeMemberRoleUseCase()
+    return useCase.execute(props)
+}
+
+export async function addOrganizationMember (props: XParams = {} as XParams): Promise<XOutput> {
+    const useCase = new AddOrganizationMemberUseCase()
     return useCase.execute(props)
 }
 

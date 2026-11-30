@@ -1,6 +1,6 @@
 # Organizations
 
-`nanosaas/organizations`: `createOrganization`, `listOrganizations`, `getOrganization`, `updateOrganization`, `deleteOrganization`, `ensurePersonalOrganization`, `resolveOrganization`, members (`listOrganizationMembers`, `changeMemberRole`, `removeMember`), invitations (`createInvitation`, `listInvitations`, `revokeInvitation`, `lookupInvitation`, `acceptInvitation`), `removeUserMemberships` and the avatar (`setOrganizationAvatar`, `removeOrganizationAvatar`).
+`nanosaas/organizations`: `createOrganization`, `listOrganizations`, `getOrganization`, `updateOrganization`, `deleteOrganization`, `ensurePersonalOrganization`, `resolveOrganization`, members (`listOrganizationMembers`, `addOrganizationMember`, `changeMemberRole`, `removeMember`), invitations (`createInvitation`, `listInvitations`, `revokeInvitation`, `lookupInvitation`, `acceptInvitation`), `removeUserMemberships` and the avatar (`setOrganizationAvatar`, `removeOrganizationAvatar`).
 
 The organization has an `avatarUrl` (an https URL of up to 2048 characters) that comes back in `OrganizationView` from `createOrganization`, `listOrganizations`, `getOrganization` and `updateOrganization`. `setOrganizationAvatar({ organizationId, payload: { avatarUrl }, actor })` and `removeOrganizationAvatar({ organizationId, actor })` need `organization.update`, and `updateOrganization` ignores `avatarUrl`. An address that is not https answers 400 `INVALID_AVATAR_URL`.
 
@@ -16,6 +16,8 @@ Base roles: `OrgRole.OWNER`, `ADMIN`, `MEMBER`, plus the roles of the product th
 | delete the organization | `organization.delete` (owner), only when alone and not personal |
 
 The personal organization cannot be deleted and cannot have invitations. The owner cannot leave.
+
+`addOrganizationMember({ organizationId, userId, payload: { role, roles }, actor })` adds a person who already has an account, with no invitation: for an app that decides by itself who belongs to an organization (for example everybody who signs in to it). It answers `{ added }`, does nothing when the person is already a member and publishes `OrganizationEventType.MEMBER_ADDED` only when it added them. The role is `MEMBER` unless `ADMIN` is asked; an owner cannot be added, and a personal organization has no members (409). A person needs `members.manage` (and `ownership.manage` for an admin, and every permission of the roles they hand out); a flow that runs on its own passes a trusted `scope` instead of an actor.
 
 Invitations: `createInvitation` returns the token once (only its hash is stored); pass `acceptUrl` and `sendEmail: true` to send it through the `EmailProvider`. Accepting requires the invited email. Expired invitations are removed by a TTL index.
 
