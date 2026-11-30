@@ -55,7 +55,7 @@ export class RegisterUseCase extends BaseUseCase<Params, Output> {
         const scope = Scope.system('register: the user does not exist yet')
         if (await this.userRepository.findByEmailWithPassword(email, scope)) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.EMAIL_ALREADY_REGISTERED })
 
-        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', ...userExtensions.protectedPaths()])
+        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', 'disabledAt', ...userExtensions.protectedPaths()])
         const user = await this.createUser.execute({ payload: { ...allowed, preferences: withDefaultPreferences(allowed.preferences, params.requestContext?.situation) }, scope })
 
         if (getPersonalOrganization()) await this.ensurePersonalOrganization.execute({ actor: Actor.fromClaims({ userId: String(user._id) }).withProfile(user) })

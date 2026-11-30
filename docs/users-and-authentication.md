@@ -1,6 +1,6 @@
 # Users and authentication
 
-`nanosaas/users`: `createUser`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `changePassword`, `setUserAvatar`, `removeUserAvatar`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
+`nanosaas/users`: `createUser`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `disableUser`, `enableUser`, `changePassword`, `setUserAvatar`, `removeUserAvatar`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
 
 `nanosaas/authentication`:
 
@@ -30,7 +30,17 @@ The user has an `avatarUrl` (an https URL of up to 2048 characters). Your app st
 
 The access token lasts one hour and the refresh token 30 days, with an absolute limit of 90 days for the whole session (7 and 7 for admins, or less if you set less). Set them with `configure({ accessTokenTtlSeconds, refreshTokenTtlDays, refreshTokenMaxAgeDays })`, with the variables `<PREFIX>_ACCESS_TOKEN_TTL_SECONDS`, `<PREFIX>_REFRESH_TOKEN_TTL_DAYS` and `<PREFIX>_REFRESH_TOKEN_MAX_AGE_DAYS`, or per tenant inside `runWithConfigs`. A value that is not a number greater than zero is refused when it is read, so a typo does not make every session expire at once. Refresh tokens are stored hashed.
 
-Access tokens are checked by their signature and their expiry, without reading the database, so an app can serve a request without a query. The price is that a token cannot be taken back: when a session is revoked, or a password is changed, the access tokens that were already issued keep working until they expire, at most `accessTokenTtlSeconds` (one hour by default). Refreshing and logging in stop at once. To shorten that window, lower the lifetime of the access token: `accessTokenTtlSeconds: 600` (10 minutes) or `300` (5 minutes) means that a revoked person can act for at most that long. The cost is more calls to `refreshSession`, one per access token, so do not go much below five minutes, and let the client refresh a little before the token expires. If a few routes must react at once (the ones that spend money or change data), also check the state of the user in them.
+Access tokens are checked by their signature and their expiry, without reading the database, so an app can serve a request without a query. The price is that a token cannot be taken back: when a session is revoked, a password is changed or an account is [disabled](#disabling-an-account), the access tokens that were already issued keep working until they expire, at most `accessTokenTtlSeconds` (one hour by default). Refreshing and logging in stop at once. To shorten that window, lower the lifetime of the access token: `accessTokenTtlSeconds: 600` (10 minutes) or `300` (5 minutes) means that a revoked person can act for at most that long. The cost is more calls to `refreshSession`, one per access token, so do not go much below five minutes, and let the client refresh a little before the token expires. If a few routes must react at once (the ones that spend money or change data), also check the state of the user in them.
+
+## Disabling an account
+
+`disableUser({ id, actor })` blocks an account without deleting anything, and `enableUser({ id, actor })` lets it back in. They need a platform admin as `actor` (`UserRole.ADMIN`), or a trusted `scope` for a flow that runs on its own, such as the back office of a product. The user cannot disable or enable themselves, and `disabledAt` is never writable through `register` or `updateUser`.
+
+- `disabledAt` is the moment it was disabled and is part of the user. Disabling twice keeps the first moment.
+- `login` answers 403 `ACCOUNT_DISABLED`, but only after the password was right, so the answer does not tell a stranger which accounts exist (a wrong password still answers 401).
+- `refreshSession` refuses the token and revokes its whole session (401). The social login redirects to the error page with `OAuthFailure.ACCOUNT_DISABLED` and creates no session.
+- Everything that already belongs to the user stays: data, memberships and integrations. Enabling brings the account back as it was.
+- Access tokens already issued keep working until they expire, see [how long a session lasts](#how-long-a-session-lasts). Code that runs on behalf of the user without a request (a scheduler, for example) should read `disabledAt` and skip them.
 
 Events: `AuthEventType.USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (with `locked`), `PASSWORD_CHANGED` (a password was changed, by the user or by a reset), `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`), `PASSWORD_RECOVERY_REQUESTED`, `PASSWORD_RECOVERY_FAILED`. Hook your alerts and your notifications there.
 

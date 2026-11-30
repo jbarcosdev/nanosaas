@@ -1,4 +1,5 @@
 export enum ErrorMessage {
+    ACCOUNT_DISABLED = '{{account_disabled}}',
     BILLING_ACCOUNT_NOT_FOUND = '{{billing_account_not_found}}',
     BILLING_EVENT_FAILED = '{{billing_event_failed}}',
     BILLING_UNAVAILABLE = '{{billing_unavailable}}',

@@ -4,6 +4,8 @@ import { GetUserByIdUseCase, Params as GParams, Output as GOutput } from './use-
 import { ListUsersByPropsUseCase, Params as LParams, Output as LOutput } from './use-cases/list-users-by-props.use-case'
 import { DeleteUserUseCase, Params as DParams, Output as DOutput } from './use-cases/delete-user.use-case'
 import { ChangePasswordUseCase, Params as PParams, Output as POutput } from './use-cases/change-password.use-case'
+import { DisableUserUseCase, Params as XParams, Output as XOutput } from './use-cases/disable-user.use-case'
+import { EnableUserUseCase, Params as EParams, Output as EOutput } from './use-cases/enable-user.use-case'
 import { SetUserAvatarUseCase, Params as SAParams, Output as SAOutput } from './use-cases/set-user-avatar.use-case'
 import { RemoveUserAvatarUseCase, Params as RAParams, Output as RAOutput } from './use-cases/remove-user-avatar.use-case'
 
@@ -30,6 +32,16 @@ export async function ListUsersByProps (props: LParams): Promise<LOutput> {
 export async function deleteUser (props: DParams): Promise<DOutput> {
     const deleteUserUseCase = new DeleteUserUseCase()
     return deleteUserUseCase.execute(props)
+}
+
+export async function disableUser (props: XParams): Promise<XOutput> {
+    const disableUserUseCase = new DisableUserUseCase()
+    return disableUserUseCase.execute(props)
+}
+
+export async function enableUser (props: EParams): Promise<EOutput> {
+    const enableUserUseCase = new EnableUserUseCase()
+    return enableUserUseCase.execute(props)
 }
 
 export async function changePassword (props: PParams): Promise<POutput> {

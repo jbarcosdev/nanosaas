@@ -59,6 +59,8 @@ export class LoginPurposeHandler implements OAuthPurposeHandler {
 
         const scope = Scope.system('social login: the user is not known before the provider answers')
         const found = await this.userRepository.findByEmailWithPassword(result.email, scope)
+        if (found?.disabledAt) return this.errorUrl(base, OAuthFailure.ACCOUNT_DISABLED)
+
         const registered = !found
         const user = found ? found.toJSON() : await this.register(input)
 

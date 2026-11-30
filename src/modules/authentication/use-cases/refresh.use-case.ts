@@ -41,7 +41,7 @@ export class RefreshUseCase extends BaseUseCase<Params, Output> {
 
         const user = await this.userRepository.findById(record.userId!.toString(), Scope.system('session: load the user of the refresh token'))
 
-        if (!user) {
+        if (!user || user.disabledAt) {
             await this.revokeFamily.execute({ familyId: record.familyId!, now: new Date(now) })
             this.invalid()
         }

@@ -66,6 +66,8 @@ export class LoginUseCase extends BaseUseCase<Params, Output> {
             this.throwHttpError({ statusCode: HttpStatus.UNAUTHORIZED, errorMessage: ErrorMessage.INVALID_CREDENTIALS })
         }
 
+        if (user.disabledAt) this.throwHttpError({ statusCode: HttpStatus.FORBIDDEN, errorMessage: ErrorMessage.ACCOUNT_DISABLED })
+
         if (limited) await this.rateLimiter.reset(accountKey)
 
         const tokens = await this.issueSession.execute({ user })

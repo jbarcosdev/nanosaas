@@ -22,6 +22,7 @@ export interface UserProps extends BaseEntityProps, UserExtensionProps {
     avatarUrl?: string
     password?: string
     role?: string
+    disabledAt?: string | Date
     preferences?: UserPreferencesProps
     permissions?: UserPermissionsProps
     properties?: Record<string, unknown>
@@ -37,6 +38,8 @@ export class User extends BaseEntity {
     public role?: string
 
     public avatarUrl?: string
+
+    public disabledAt?: Date
 
     constructor (
         public readonly props: UserProps,
@@ -68,6 +71,7 @@ export class User extends BaseEntity {
         )
 
         user.avatarUrl = BaseEntity.toText(json.avatarUrl)
+        user.disabledAt = BaseEntity.toDate(json.disabledAt)
 
         applyExtensions(user, json, userExtensions)
 
@@ -84,6 +88,7 @@ export class User extends BaseEntity {
             avatarUrl: this.avatarUrl,
             password: this.password,
             role: this.role,
+            disabledAt: this.disabledAt,
             preferences: this.preferences?.toJSON(),
             permissions: this.permissions?.toJSON(),
             properties: this.properties,
