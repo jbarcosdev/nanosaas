@@ -41,7 +41,7 @@ export class StartAuthorizationUseCase extends BaseUseCase<Params, Output> {
 
         const codeVerifier = createCodeVerifier()
         const redirectUri = callbackUri(adapter.provider)
-        const state = await this.authorizationState.create({ provider: adapter.provider, purpose: handler.purpose, service, userId: actor?.userId, organizationId: actor?.activeOrganizationId, returnPath, redirectUri, codeVerifier })
+        const state = await this.authorizationState.create({ provider: adapter.provider, purpose: handler.purpose, service, userId: actor?.userId, organizationId: actor?.activeOrganizationId, returnPath, redirectUri, codeVerifier, ...(requestContext?.situation && Object.keys(requestContext.situation).length ? { situation: requestContext.situation } : {}) })
 
         const authorizationUrl = adapter.authorizationUrl({
             service,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- The social login keeps the situation (timezone and locale) of the request that starts it and uses it when the callback of the provider arrives, which carries none. A user created by the callback gets the language, timezone, country and currency of their browser, instead of only the default language. A situation that the callback does bring wins.
+
 ## 0.6.0
 
 - The lifetime of the tokens is a setting: `configure({ accessTokenTtlSeconds, refreshTokenTtlDays, refreshTokenMaxAgeDays })`, the variables `<PREFIX>_ACCESS_TOKEN_TTL_SECONDS`, `<PREFIX>_REFRESH_TOKEN_TTL_DAYS` and `<PREFIX>_REFRESH_TOKEN_MAX_AGE_DAYS`, or a tenant context. The defaults do not change (one hour, 30 days and 90 days) and an admin session is never longer than the regular one. A value that is not a number greater than zero throws when it is read. `authConfig` keeps its fields as read only getters, so code that assigned to `authConfig.accessTokenTtlSeconds` has to use `configure`. A short access token (5 to 15 minutes) narrows the time in which a revoked or disabled person can still use a token that was already issued, see [how long a session lasts](docs/users-and-authentication.md#how-long-a-session-lasts).

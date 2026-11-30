@@ -1,5 +1,5 @@
 import { ActorLike } from '@common/base/actor'
-import { RequestContext } from '@common/base/request-context'
+import { RequestContext, Situation } from '@common/base/request-context'
 
 export enum OAuthProvider {
     GOOGLE = 'google',
@@ -64,6 +64,7 @@ export interface OAuthState {
     returnPath?: string
     redirectUri: string
     codeVerifier: string
+    situation?: Situation
     expiresAt: number
 }
 

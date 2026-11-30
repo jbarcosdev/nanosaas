@@ -1,5 +1,6 @@
 import { configure, resetConfig } from '@common/config'
 import { eventBus } from '@common/events'
+import { RequestContext } from '@common/base/request-context'
 import { AuthEventType, LoginPurposeHandler, register } from '@modules/authentication'
 import { OAuthFailure, OAuthResult, OAuthService, OAuthState } from '@modules/oauth/entities'
 import { GitHubOAuthProvider, GoogleOAuthProvider, MicrosoftOAuthProvider } from '@modules/oauth/providers'
@@ -37,6 +38,14 @@ describe('social login', () => {
         expect(fakeMongo.collection('organizations').docs[0]).toMatchObject({ personal: true })
         expect(fakeMongo.collection('refresh_tokens').docs).toHaveLength(1)
         expect(registered).toHaveBeenCalledTimes(1)
+    })
+
+    it('seeds the preferences of a new user from the situation of the browser that started the login', async () => {
+        const requestContext = RequestContext.fromJSON({ situation: { timezone: 'America/Bogota', locale: 'es-CO' } })
+
+        await handler.complete({ result: google(), state, requestContext })
+
+        expect(fakeMongo.collection('users').docs[0].preferences).toMatchObject({ language: { isoCode: 'es' }, timezone: { ianaIdentifier: 'America/Bogota' }, country: { isoCode: 'CO' }, currency: { isoCode: 'COP' } })
     })
 
     it('logs in the existing user of that email without creating another', async () => {

@@ -1,5 +1,6 @@
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { Actor, ActorLike } from '@common/base/actor'
+import { RequestContext } from '@common/base/request-context'
 import { eventBus } from '@common/events'
 import { ResolveOrganizationUseCase } from '@modules/organizations/use-cases/resolve-organization.use-case'
 import { profileOf } from '@modules/users/helpers/profile'
@@ -30,13 +31,15 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
     }
 
     async execute (params: Params): Promise<string> {
-        const { provider, code, state, error, requestContext } = params
+        const { provider, code, state, error } = params
 
         const adapter = typeof provider === 'string' ? await this.providers.find(provider) : undefined
         if (!adapter) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
 
         const oauthState = await this.authorizationState.consume(state, adapter.provider)
         if (!oauthState) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_TOKEN })
+
+        const requestContext = params.requestContext?.situation?.timezone || !oauthState.situation ? params.requestContext : RequestContext.fromJSON({ situation: oauthState.situation })
 
         const handler = this.purposes.resolve(oauthState.purpose)
         if (!handler) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.PURPOSE_NOT_AVAILABLE, errorDetails: { purpose: oauthState.purpose } })
