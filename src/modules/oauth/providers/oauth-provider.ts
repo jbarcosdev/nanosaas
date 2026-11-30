@@ -31,15 +31,28 @@ export interface OAuthProviderAdapter {
     missingScopes (service: string, granted: string[]): string[]
 }
 
+export interface OAuthProviderSource {
+    find (provider: string): Promise<OAuthProviderAdapter | undefined>
+}
+
 export class OAuthProviderRegistry {
     private readonly adapters = new Map<string, OAuthProviderAdapter>()
+    private source?: OAuthProviderSource
 
     register (adapter: OAuthProviderAdapter): void {
         this.adapters.set(adapter.provider, adapter)
     }
 
+    setSource (source?: OAuthProviderSource): void {
+        this.source = source
+    }
+
     resolve (provider: string): OAuthProviderAdapter | undefined {
         return this.adapters.get(provider)
+    }
+
+    async find (provider: string): Promise<OAuthProviderAdapter | undefined> {
+        return this.adapters.get(provider) ?? await this.source?.find(provider)
     }
 
     clear (): void {

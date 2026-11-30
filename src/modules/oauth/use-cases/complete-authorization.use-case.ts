@@ -32,7 +32,7 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
     async execute (params: Params): Promise<string> {
         const { provider, code, state, error, requestContext } = params
 
-        const adapter = typeof provider === 'string' ? this.providers.resolve(provider) : undefined
+        const adapter = typeof provider === 'string' ? await this.providers.find(provider) : undefined
         if (!adapter) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
 
         const oauthState = await this.authorizationState.consume(state, adapter.provider)

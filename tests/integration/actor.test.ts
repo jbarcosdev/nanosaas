@@ -225,7 +225,7 @@ describe('oauth keeps the organization of who started the flow', () => {
         eventBus.clear()
         const owner = await makeUser('ana@mail.com', 'Ana')
         const organization = await createOrganization({ actor: owner.actor, payload: { name: 'Mesa' } })
-        const providers = { resolve: () => ({ provider: 'google', exchangeCode: async () => ({ accountId: 'g-1', handle: 'ana@gmail.com', accessToken: 'a', refreshToken: 'r', scopes: ['gmail'] }), missingScopes: () => [] }) } as unknown as OAuthProviderRegistry
+        const providers = { find: async () => ({ provider: 'google', exchangeCode: async () => ({ accountId: 'g-1', handle: 'ana@gmail.com', accessToken: 'a', refreshToken: 'r', scopes: ['gmail'] }), missingScopes: () => [] }) } as unknown as OAuthProviderRegistry
         const purposes = new OAuthPurposeRegistry()
         purposes.register(new IntegrationPurposeHandler({ appUrl: 'https://app.example.com', returnPath: '/settings' }))
         const store = new MemoryStateStore()

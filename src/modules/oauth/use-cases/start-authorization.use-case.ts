@@ -28,7 +28,7 @@ export class StartAuthorizationUseCase extends BaseUseCase<Params, Output> {
         const { provider, actor, requestContext } = params
         const { purpose, service, returnPath, forceConsent } = params.payload ?? {}
 
-        const adapter = typeof provider === 'string' ? this.providers.resolve(provider) : undefined
+        const adapter = typeof provider === 'string' ? await this.providers.find(provider) : undefined
         if (!adapter) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_PROVIDER })
         if (typeof service !== 'string' || !adapter.supports(service)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service, provider } })
 

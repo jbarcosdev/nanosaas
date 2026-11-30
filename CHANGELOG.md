@@ -4,6 +4,7 @@
 
 - Groups: `nanosaas/groups`, named sets of the members of an organization (marketing, finance, sales). A person can belong to many groups of the organization. `createGroup`, `listGroups`, `getGroup`, `updateGroup`, `deleteGroup`, `listGroupMembers`, `addGroupMember`, `removeGroupMember`, `listGroupsOfUser` and `removeUserGroups`; only members of the organization can join a group, names are unique per organization (case insensitive, 409 `GROUP_NAME_TAKEN`) and `GroupEventType` events are published. See [groups](docs/groups.md).
 - `Permission.GROUPS_READ` (`groups.read`) and `Permission.GROUPS_MANAGE` (`groups.manage`): owners and admins have both, a plain member has none and reads their own groups with `listGroupsOfUser`.
+- OAuth providers that your app defines: `oauthProviders.setSource({ find })` is asked when a provider is not registered in code, on every call, so an app that serves several tenants answers with the definitions of the tenant of the request. The providers of the code win. `GenericOAuthProvider` is a provider configured with data (endpoints, client, scopes of each service, extra authorization parameters, user info endpoint and the names of the claims), so a new platform needs no class. `OAuthProviderRegistry.find` is the asynchronous lookup.
 - `registerGroupSubscribers` removes the groups of a member that leaves an organization and the groups of an organization that is deleted. `GROUP_INDEXES` are the specs for `ensureIndexes`, and `Collection.GROUPS` and `Collection.GROUP_MEMBERSHIPS` are the new collections.
 
 ## 0.4.0
