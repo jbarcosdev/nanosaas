@@ -1,8 +1,8 @@
 import { Permission } from '@common/base/permission'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
-import { Scope } from '@common/db'
 
 import { IntegrationProps } from '../entities'
+import { resolveAccess } from '../helpers/integration-access'
 import { IntegrationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
@@ -18,7 +18,8 @@ export class GetIntegrationUseCase extends BaseUseCase<Params, Output> {
     }
 
     async execute (params: Params): Promise<Output> {
-        const integration = await this.integrationRepository.findViewById(params.id, params.scope ?? Scope.allow(params.actor, Permission.INTEGRATIONS_READ))
+        const scope = await resolveAccess(this.integrationRepository, params, Permission.INTEGRATIONS_READ)
+        const integration = await this.integrationRepository.findViewById(params.id, scope)
         if (!integration) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.INTEGRATION_NOT_FOUND })
 
         return integration

@@ -1,12 +1,9 @@
 import { BaseEntity, BaseEntityProps } from '@common/base/base.entity'
-import { HttpError } from '@common/error'
 import { applyExtensions, extensionsToJSON } from '@common/base/extension-registry'
 import { integrationExtensions } from '../helpers/integration-extensions'
-import { integrationServices } from '../helpers/service-catalog'
-import { ErrorMessage, HttpStatus } from '@common/error'
-import { IntegrationKind, IntegrationService } from './integration-enums'
+import { IntegrationKind, IntegrationOwnership, IntegrationService } from './integration-enums'
 
-export { IntegrationKind, IntegrationService }
+export { IntegrationKind, IntegrationOwnership, IntegrationService }
 
 export enum DeletedReason {
     USER_DISCONNECTED = 'user_disconnected',
@@ -65,8 +62,6 @@ export class Integration extends BaseEntity {
 
     static fromJSON (json: IntegrationProps): Integration {
         const service = BaseEntity.toText(json.service)
-        if (service && !integrationServices.has(service)) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_ENUM_VALUE, errorDetails: { value: service } })
-
         const integration = new Integration(
             json,
             service,

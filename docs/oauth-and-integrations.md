@@ -12,6 +12,33 @@ Routes are yours; the callback must be `<apiBaseUrl>/oauth/<provider>/callback`.
 - Service: what is asked of the provider (`login`, `gmail`, `gcalendar`, `gdrive`, `outlook`), each with its scopes and the required ones. The granted scopes are checked.
 - Purpose: what happens with the result (`oauthPurposes.register(handler)` with `prepare`, `complete`, `failure`, `requiresUser`). `integration` and `login` are provided.
 
+### Providers and services that only your app knows
+
+The built in providers and services cover Google, Microsoft and GitHub. For any other platform (Slack, Grafana, an internal system of a customer) you do not need a change in nanosaas.
+
+- `GenericOAuthProvider` is a provider configured with data: `provider`, `authorizationEndpoint`, `tokenEndpoint`, `clientId`, `clientSecret`, `services` (scopes and required scopes of each one) and, when the platform needs them, `authorizationParams` (for example `access_type` and `prompt` to receive a refresh token), `userInfoEndpoint` (when the token has no identity) and `claims` (the names of the fields of the account). The authorization code flow with PKCE and the refresh are the same as the other providers.
+- `oauthProviders.setSource({ find })` and `integrationServices.setSource({ find, list })` tell nanosaas where to look when a provider or a service is not registered in code. The source is asked on every call, so an app that serves several tenants answers with the definitions of the tenant of the request (read them from the tenant context, never from a global). What is registered in code always wins over the source.
+
+```ts
+import { GenericOAuthProvider, oauthProviders } from 'nanosaas/oauth'
+import { IntegrationOwnership, integrationServices } from 'nanosaas/integrations'
+
+oauthProviders.setSource({
+    find: async provider => {
+        const settings = await settingsOfTenant(provider)
+
+        return settings ? new GenericOAuthProvider(settings) : undefined
+    },
+})
+
+integrationServices.setSource({
+    find: async service => (await definitionsOfTenant()).find(definition => definition.service === service),
+    list: async () => await definitionsOfTenant(),
+})
+```
+
+A service definition is `{ service, kind, provider, ownership }`. `kind` is free text.
+
 ## Social login
 
 `registerLoginPurpose({ appUrl, returnPath, localized, onPrepare, onRegistered, onLogin, redirectUrl })` (`nanosaas/authentication`) registers the `login` purpose. Start it with `startAuthorization({ provider: 'google', payload: { purpose: 'login', service: 'login' } })`, with no actor.
@@ -30,6 +57,8 @@ Routes are yours; the callback must be `<apiBaseUrl>/oauth/<provider>/callback`.
 - `createIntegration`, `updateIntegration`, `getIntegration`, `listIntegrations`, `deleteIntegration`, `getIntegrationAccessToken`, `checkIntegrationCredentials`.
 - The refresh token and the `apiKey` are stored encrypted by the repository (see [encryption](encryption.md)) and never leave it in a view; `getIntegrationAccessToken` exchanges it and marks the credentials `revoked` when the provider answers `invalid_grant`.
 - Disconnecting is a soft delete that moves `handle` and `externalAccountId` to `deletedHandle` and `deletedExternalAccountId`, so the account can be linked again and a webhook of an orphan can still be stopped.
-- `integrationServices.register({ service, kind, provider })` adds a service; the built in ones are `gmail`, `outlook`, `gcalendar`, `gdrive`.
+- `integrationServices.register({ service, kind, provider })` adds a service in code; the built in ones are `gmail`, `outlook`, `gcalendar`, `gdrive`. To add services from data, see [providers and services that only your app knows](#providers-and-services-that-only-your-app-knows).
+- Ownership: a service belongs to the organization (`IntegrationOwnership.ORGANIZATION`, the default) or to each person (`IntegrationOwnership.USER`). The first needs `integrations.read` and `integrations.manage`, as always. For the second, any member connects, lists, updates and disconnects their own integration with no permission, and nobody else can see or use it: not the owner, not an admin, not a role with `integrations.read`. A listing without a `service` filter returns your own integrations of personal services, plus the ones of the organization if you can read them.
+- `getIntegrationAccessToken({ actor, id })` or `getIntegrationAccessToken({ actor, service })`. With `service` (only for services that belong to the person) it finds the integration of the actor for that service. An OAuth integration is exchanged with its refresh token; an integration with an API key (`CredentialType.API_KEY`) answers the key as the `accessToken`, with no expiry and no call to a provider. It answers 404 when the person has not connected the service and 409 `INTEGRATION_REVOKED` when the provider refused the refresh token.
 - `registerIntegrationPurpose({ appUrl, returnPath, localized, onPrepare, onCompleted })` registers the `integration` purpose and decides the redirect URLs (`<appUrl>/<language><returnPath>/success|error?service=..`). An account linked by another organization is refused (`email_already_linked` or `account_already_linked`).
 - Events: `IntegrationEventType.CREATED`, `UPDATED` (with `credentialsChanged`), `DELETED` (before the soft delete, so subscribers can still reach the provider). Create and update return the `requiredErrors` of the subscribers.

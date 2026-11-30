@@ -137,7 +137,7 @@ describe('integrations', () => {
     })
 
     describe('access token', () => {
-        const registryWith = (refreshAccessToken: jest.Mock) => ({ resolve: () => ({ refreshAccessToken }) }) as unknown as OAuthProviderRegistry
+        const registryWith = (refreshAccessToken: jest.Mock) => ({ find: async () => ({ refreshAccessToken }) }) as unknown as OAuthProviderRegistry
 
         const connect = async () => {
             const user = userIn(organizationId)

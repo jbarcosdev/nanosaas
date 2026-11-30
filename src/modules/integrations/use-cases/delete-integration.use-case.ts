@@ -1,9 +1,9 @@
 import { Permission } from '@common/base/permission'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { eventBus } from '@common/events'
-import { Scope } from '@common/db'
 
 import { IntegrationEventPayload, IntegrationEventType } from '../events/integration.events'
+import { resolveAccess } from '../helpers/integration-access'
 import { IntegrationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
@@ -23,7 +23,7 @@ export class DeleteIntegrationUseCase extends BaseUseCase<Params, void> {
 
     async execute (params: Params): Promise<void> {
         const { id, actor } = params
-        const scope = params.scope ?? Scope.allow(actor, Permission.INTEGRATIONS_MANAGE)
+        const scope = await resolveAccess(this.integrationRepository, { id, actor, scope: params.scope }, Permission.INTEGRATIONS_MANAGE)
         const integration = await this.integrationRepository.findById(id, scope)
         if (!integration?.handle) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.INTEGRATION_NOT_FOUND })
 

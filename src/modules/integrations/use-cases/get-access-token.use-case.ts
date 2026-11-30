@@ -3,15 +3,17 @@ import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { Scope } from '@common/db'
 import { HttpRequestError } from '@common/helpers/http'
 import { oauthProviders, OAuthProviderRegistry } from '@modules/oauth/providers'
-import { CredentialStatus } from '../entities'
-import { integrationServices } from '../helpers/service-catalog'
+import { CredentialStatus, CredentialType, IntegrationOwnership, IntegrationProps } from '../entities'
+import { resolveAccess } from '../helpers/integration-access'
+import { integrationServices, ownershipOf } from '../helpers/service-catalog'
 import { IntegrationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
 const INVALID_GRANT = 'invalid_grant'
 
 export interface Params extends BaseUseCaseParams {
-    id: string
+    id?: string
+    service?: string
 }
 
 export interface Output {
@@ -34,27 +36,48 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
     }
 
     async execute (params: Params): Promise<Output> {
-        const scope = params.scope ?? Scope.allow(params.actor, Permission.INTEGRATIONS_MANAGE)
-        const integration = await this.integrationRepository.findById(params.id, scope)
+        const { scope, integration } = await this.locate(params)
+        const id = String(integration?._id)
+
+        if (integration?.credentials?.type === CredentialType.API_KEY && integration.credentials.apiKey) return { accessToken: integration.credentials.apiKey }
         if (!integration?.credentials?.refreshToken || !integration.service) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.INTEGRATION_NOT_FOUND })
 
-        const adapter = this.providers.resolve(integrationServices.providerOf(integration.service) ?? '')
+        const adapter = await this.providers.find((await integrationServices.resolve(integration.service))?.provider ?? '')
         if (!adapter) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_PROVIDER })
 
         try {
             const refreshed = await adapter.refreshAccessToken(integration.credentials.refreshToken)
 
-            if (integration.credentials.status !== CredentialStatus.VALID) await this.integrationRepository.markCredentials(params.id, CredentialStatus.VALID, scope)
+            if (integration.credentials.status !== CredentialStatus.VALID) await this.integrationRepository.markCredentials(id, CredentialStatus.VALID, scope)
 
             return { accessToken: refreshed.accessToken, expiresAt: refreshed.expiresAt }
         } catch (error) {
             if (this.isRevoked(error)) {
-                await this.integrationRepository.markCredentials(params.id, CredentialStatus.REVOKED, scope)
+                await this.integrationRepository.markCredentials(id, CredentialStatus.REVOKED, scope)
                 this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.INTEGRATION_REVOKED })
             }
 
             throw error
         }
+    }
+
+    private async locate (params: Params): Promise<{ scope: Scope, integration: IntegrationProps | null }> {
+        const { id, service, actor } = params
+
+        if (id) {
+            const scope = await resolveAccess(this.integrationRepository, { id, actor, scope: params.scope }, Permission.INTEGRATIONS_MANAGE)
+
+            return { scope, integration: await this.integrationRepository.findById(id, scope) }
+        }
+
+        const definition = service ? await integrationServices.resolve(service) : undefined
+        if (!definition || ownershipOf(definition) !== IntegrationOwnership.USER) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service } })
+        if (!actor?.userId) this.throwError401()
+
+        const scope = params.scope ?? Scope.canEdit(actor)
+        const { items } = await this.integrationRepository.findByProps({ service, ownerId: this.integrationRepository._.parseId(actor.userId) }, { page: 1, limit: 1 }, scope)
+
+        return { scope, integration: items[0]?._id ? await this.integrationRepository.findById(String(items[0]._id), scope) : null }
     }
 
     private isRevoked (error: unknown): boolean {

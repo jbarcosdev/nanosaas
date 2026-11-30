@@ -10,3 +10,8 @@ export enum IntegrationKind {
     CALENDAR = 'calendar',
     STORAGE = 'storage',
 }
+
+export enum IntegrationOwnership {
+    ORGANIZATION = 'organization',
+    USER = 'user',
+}

@@ -2,11 +2,11 @@ import { Permission } from '@common/base/permission'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { flattenObject } from '@common/base/utils'
 import { eventBus } from '@common/events'
-import { Scope } from '@common/db'
 import { ActorLike } from '@common/base/actor'
 
 import { IntegrationProps } from '../entities'
 import { IntegrationEventPayload, IntegrationEventType } from '../events/integration.events'
+import { resolveAccess } from '../helpers/integration-access'
 import { IntegrationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
@@ -32,7 +32,7 @@ export class UpdateIntegrationUseCase extends BaseUseCase<Params, Output> {
     async execute (params: Params): Promise<Output> {
         const { id, payload: changes, actor } = params
         if (!changes) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.MISSING_FIELDS })
-        const scope = params.scope ?? Scope.allow(actor, Permission.INTEGRATIONS_MANAGE)
+        const scope = await resolveAccess(this.integrationRepository, { id, actor, scope: params.scope }, Permission.INTEGRATIONS_MANAGE)
 
         const set = Object.fromEntries(Object.entries(flattenObject(changes)).filter(([, value]) => value !== undefined))
         const updated = await this.integrationRepository.patchById(id, { set, unset: {} }, scope)

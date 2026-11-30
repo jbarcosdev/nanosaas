@@ -4,7 +4,7 @@ import { integrationExtensions } from '../helpers/integration-extensions'
 import { CredentialStatus, DeletedReason, Integration, IntegrationProps } from '../entities'
 import { Collection } from '@common/db/collection'
 
-const VIEW_FIELDS = { _id: 1, service: 1, handle: 1, externalAccountId: 1, 'credentials.type': 1, 'credentials.status': 1, createdAt: 1 }
+const VIEW_FIELDS = { _id: 1, ownerId: 1, service: 1, handle: 1, externalAccountId: 1, 'credentials.type': 1, 'credentials.status': 1, createdAt: 1 }
 
 export class IntegrationRepository {
     public readonly _ = new MongoRepository<IntegrationProps>({
