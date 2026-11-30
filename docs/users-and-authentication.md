@@ -40,7 +40,7 @@ Access tokens are checked by their signature and their expiry, without reading t
 - `login` answers 403 `ACCOUNT_DISABLED`, but only after the password was right, so the answer does not tell a stranger which accounts exist (a wrong password still answers 401).
 - `refreshSession` refuses the token and revokes its whole session (401). The social login redirects to the error page with `OAuthFailure.ACCOUNT_DISABLED` and creates no session.
 - Everything that already belongs to the user stays: data, memberships and integrations. Enabling brings the account back as it was.
-- Access tokens already issued keep working until they expire, see [how long a session lasts](#how-long-a-session-lasts). Code that runs on behalf of the user without a request (a scheduler, for example) should read `disabledAt` and skip them.
+- Access tokens already issued keep working until they expire, see [how long a session lasts](#how-long-a-session-lasts). Code that runs on behalf of the user without a request (a scheduler, for example) should read `disabledAt`, which `profileOf` and `actor.profile` carry, and skip them.
 
 Events: `AuthEventType.USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (with `locked`), `PASSWORD_CHANGED` (a password was changed, by the user or by a reset), `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`), `PASSWORD_RECOVERY_REQUESTED`, `PASSWORD_RECOVERY_FAILED`. Hook your alerts and your notifications there.
 

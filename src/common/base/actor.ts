@@ -10,6 +10,7 @@ export interface ActorProfile {
     lastName?: string
     role?: string
     createdAt?: Date | string
+    disabledAt?: Date | string
     preferences?: Record<string, any>
 }
 
