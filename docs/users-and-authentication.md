@@ -26,7 +26,11 @@ The user has an `avatarUrl` (an https URL of up to 2048 characters). Your app st
 
 `updateUser` keeps the sibling fields and does not remove a field that arrives empty or `null`. To remove fields, list their paths in `unset`: `updateUser({ id, payload: { firstName: 'Ana' }, unset: ['lastName', 'preferences.timezone'], actor })`. `email`, `password` and `_id` cannot be removed (400), and the paths a client cannot write (`role`, `properties`, the extensions that are not `clientWritable`) are ignored, as they are for `payload`.
 
-Refresh tokens are stored hashed, with a lifetime of 30 days and an absolute limit of 90 (7 and 7 for admins).
+## How long a session lasts
+
+The access token lasts one hour and the refresh token 30 days, with an absolute limit of 90 days for the whole session (7 and 7 for admins, or less if you set less). Set them with `configure({ accessTokenTtlSeconds, refreshTokenTtlDays, refreshTokenMaxAgeDays })`, with the variables `<PREFIX>_ACCESS_TOKEN_TTL_SECONDS`, `<PREFIX>_REFRESH_TOKEN_TTL_DAYS` and `<PREFIX>_REFRESH_TOKEN_MAX_AGE_DAYS`, or per tenant inside `runWithConfigs`. A value that is not a number greater than zero is refused when it is read, so a typo does not make every session expire at once. Refresh tokens are stored hashed.
+
+Access tokens are checked by their signature and their expiry, without reading the database, so an app can serve a request without a query. The price is that a token cannot be taken back: when a session is revoked, or a password is changed, the access tokens that were already issued keep working until they expire, at most `accessTokenTtlSeconds` (one hour by default). Refreshing and logging in stop at once. To shorten that window, lower the lifetime of the access token: `accessTokenTtlSeconds: 600` (10 minutes) or `300` (5 minutes) means that a revoked person can act for at most that long. The cost is more calls to `refreshSession`, one per access token, so do not go much below five minutes, and let the client refresh a little before the token expires. If a few routes must react at once (the ones that spend money or change data), also check the state of the user in them.
 
 Events: `AuthEventType.USER_REGISTERED`, `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (with `locked`), `PASSWORD_CHANGED` (a password was changed, by the user or by a reset), `PASSWORD_CHANGE_FAILED` (a wrong current password, with `locked`), `PASSWORD_RECOVERY_REQUESTED`, `PASSWORD_RECOVERY_FAILED`. Hook your alerts and your notifications there.
 

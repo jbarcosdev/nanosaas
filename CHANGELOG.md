@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- The lifetime of the tokens is a setting: `configure({ accessTokenTtlSeconds, refreshTokenTtlDays, refreshTokenMaxAgeDays })`, the variables `<PREFIX>_ACCESS_TOKEN_TTL_SECONDS`, `<PREFIX>_REFRESH_TOKEN_TTL_DAYS` and `<PREFIX>_REFRESH_TOKEN_MAX_AGE_DAYS`, or a tenant context. The defaults do not change (one hour, 30 days and 90 days) and an admin session is never longer than the regular one. A value that is not a number greater than zero throws when it is read. `authConfig` keeps its fields as read only getters, so code that assigned to `authConfig.accessTokenTtlSeconds` has to use `configure`. A short access token (5 to 15 minutes) narrows the time in which a revoked person can still use a token that was already issued, see [how long a session lasts](docs/users-and-authentication.md#how-long-a-session-lasts).
+
 ## 0.5.0
 
 - Groups: `nanosaas/groups`, named sets of the members of an organization (marketing, finance, sales). A person can belong to many groups of the organization. `createGroup`, `listGroups`, `getGroup`, `updateGroup`, `deleteGroup`, `listGroupMembers`, `addGroupMember`, `removeGroupMember`, `listGroupsOfUser` and `removeUserGroups`; only members of the organization can join a group, names are unique per organization (case insensitive, 409 `GROUP_NAME_TAKEN`) and `GroupEventType` events are published. See [groups](docs/groups.md).

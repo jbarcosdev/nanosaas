@@ -17,6 +17,9 @@ export interface NanosaasConfig {
     defaultLanguage?: string
     membershipCacheTtlSeconds?: number
     personalOrganization?: boolean
+    accessTokenTtlSeconds?: number
+    refreshTokenTtlDays?: number
+    refreshTokenMaxAgeDays?: number
 }
 
 export const DEFAULT_APP_NAME = 'nanosaas'
@@ -26,6 +29,12 @@ export const DEFAULT_LANGUAGE = 'en'
 export const DEFAULT_MEMBERSHIP_CACHE_TTL_SECONDS = 30
 
 export const DEFAULT_TOKEN_KEY_VERSION = 1
+
+export const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 60 * 60
+
+export const DEFAULT_REFRESH_TOKEN_TTL_DAYS = 30
+
+export const DEFAULT_REFRESH_TOKEN_MAX_AGE_DAYS = 90
 
 let current: NanosaasConfig = {}
 
@@ -65,6 +74,22 @@ export const getApiBaseUrl = (): string => (resolve('API_BASE_URL', current.apiB
 export const getDefaultLanguage = (): string => current.defaultLanguage || DEFAULT_LANGUAGE
 
 export const getSupportedLanguages = (): string[] => current.supportedLanguages?.length ? current.supportedLanguages : [getDefaultLanguage()]
+
+const positiveSetting = (name: string, configured: number | undefined, fallback: number): number => {
+    const raw = resolve(name, configured?.toString())
+    if (raw === undefined) return fallback
+
+    const value = Number(raw)
+    if (!Number.isFinite(value) || value <= 0) throw new Error(`[Config] ${settingKey(name)} must be a number greater than zero: ${raw}`)
+
+    return value
+}
+
+export const getAccessTokenTtlSeconds = (): number => positiveSetting('ACCESS_TOKEN_TTL_SECONDS', current.accessTokenTtlSeconds, DEFAULT_ACCESS_TOKEN_TTL_SECONDS)
+
+export const getRefreshTokenTtlDays = (): number => positiveSetting('REFRESH_TOKEN_TTL_DAYS', current.refreshTokenTtlDays, DEFAULT_REFRESH_TOKEN_TTL_DAYS)
+
+export const getRefreshTokenMaxAgeDays = (): number => positiveSetting('REFRESH_TOKEN_MAX_AGE_DAYS', current.refreshTokenMaxAgeDays, DEFAULT_REFRESH_TOKEN_MAX_AGE_DAYS)
 
 export const getMembershipCacheTtlSeconds = (): number => current.membershipCacheTtlSeconds ?? DEFAULT_MEMBERSHIP_CACHE_TTL_SECONDS
 
