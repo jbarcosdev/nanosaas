@@ -229,6 +229,21 @@ describe('integrations', () => {
             expect(storedToken()).toBe('r')
         })
 
+        it('keeps a token that does not expire, encrypted, when the provider gives no refresh token, and answers it as it is', async () => {
+            const refresh = jest.fn()
+            const user = userIn(organizationId)
+
+            expect(await handler().complete(completed(user, { refreshToken: undefined, accessToken: 'xoxp-long' }))).toContain('/success')
+
+            const [doc] = fakeMongo.collection('integrations').docs
+            expect(doc.credentials.refreshToken).toBeUndefined()
+            expect(doc.credentials.accessToken).not.toContain('xoxp-long')
+            expect(decrypt(doc.credentials.accessToken, { purpose: CipherPurpose.DATA, context: dataContext('integrations', doc._id, 'credentials.accessToken') })).toBe('xoxp-long')
+            expect(await new GetAccessTokenUseCase(undefined, { find: async () => ({ refreshAccessToken: refresh }) } as unknown as OAuthProviderRegistry).execute({ actor: user, id: String(doc._id) })).toEqual({ accessToken: 'xoxp-long' })
+            expect(refresh).not.toHaveBeenCalled()
+            expect(JSON.stringify(await listIntegrations({ actor: user }))).not.toContain('xoxp-long')
+        })
+
         it('updates the integration when the same person links the account again, from any organization', async () => {
             const ana = userIn(organizationId)
             await handler().complete(completed(ana))

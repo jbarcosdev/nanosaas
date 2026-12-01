@@ -24,6 +24,7 @@ export interface Credentials {
     type?: CredentialType
     status?: CredentialStatus
     refreshToken?: string
+    accessToken?: string
     apiKey?: string
     scopes?: string[]
     consentExpiresAt?: Date

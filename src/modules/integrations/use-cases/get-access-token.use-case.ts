@@ -40,6 +40,7 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
         const id = String(integration?._id)
 
         if (integration?.credentials?.type === CredentialType.API_KEY && integration.credentials.apiKey) return { accessToken: integration.credentials.apiKey }
+        if (!integration?.credentials?.refreshToken && integration?.credentials?.accessToken) return { accessToken: integration.credentials.accessToken }
         if (!integration?.credentials?.refreshToken || !integration.service) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.INTEGRATION_NOT_FOUND })
 
         const adapter = await this.providers.find((await integrationServices.resolve(integration.service))?.provider ?? '', integration.appId)

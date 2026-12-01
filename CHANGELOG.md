@@ -3,6 +3,7 @@
 ## 0.9.0
 
 - A refresh token that the provider rotates is kept: when a refresh answers a new `refresh_token`, `getIntegrationAccessToken` saves it (`RefreshedToken` has `refreshToken`, and `OAuth2Provider` reads it), so the next refresh uses it. Providers whose refresh tokens work only once, such as Slack with token rotation, failed on the second refresh before. If saving fails the access token is still answered and the error is reported, as the clients of Gmail and Outlook of sofi did.
+- A connection that has no refresh token is accepted when the token does not expire: the callback of an integration used to refuse any provider answer without `refresh_token`, and now it refuses it only when the access token also expires (`expires_in`). The token is kept encrypted in `credentials.accessToken` and `getIntegrationAccessToken` answers it as it is, with no call to the provider. It is what Slack gives when token rotation is off, and what the tokens of a GitHub OAuth app that do not expire are. A reconnection that now brings a refresh token wins over an old `accessToken`.
 
 ## 0.8.0
 

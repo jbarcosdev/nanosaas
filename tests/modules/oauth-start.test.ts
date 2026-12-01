@@ -154,7 +154,7 @@ describe('complete an authorization', () => {
     })
 
     it.each([
-        ['without a refresh token', { refreshToken: undefined }, 'auth_error'],
+        ['without a refresh token and a token that expires', { refreshToken: undefined, expiresAt: new Date() }, 'auth_error'],
         ['without an account', { accountId: '' }, 'auth_error'],
         ['without an access token', { accessToken: '' }, 'auth_error'],
     ])('redirects with an error when the provider answers %s', async (_name, result, message) => {
@@ -162,6 +162,13 @@ describe('complete an authorization', () => {
         flow.providers.register(exchange(result) as any)
 
         expect(await flow.complete.execute({ provider: 'google', code: 'c', state: await begin(flow) })).toBe(`https://app/error?message=${message}`)
+    })
+
+    it('accepts a token that does not expire when the provider gives no refresh token', async () => {
+        const flow = setup(purpose({ requiresUser: false }))
+        flow.providers.register(exchange({ refreshToken: undefined }) as any)
+
+        expect(await flow.complete.execute({ provider: 'google', code: 'c', state: await begin(flow) })).not.toContain('/error')
     })
 
     it('redirects with the missing scopes, and with a generic failure when the exchange breaks, telling the app', async () => {

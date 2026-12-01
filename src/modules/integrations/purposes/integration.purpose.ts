@@ -71,7 +71,7 @@ export class IntegrationPurposeHandler implements OAuthPurposeHandler {
             ...(appId ? { appId } : {}),
             externalAccountId: result.accountId,
             handle: result.handle,
-            credentials: { type: CredentialType.OAUTH2, status: CredentialStatus.VALID, refreshToken: result.refreshToken!, scopes: result.scopes, lastRefreshedAt: new Date() },
+            credentials: { type: CredentialType.OAUTH2, status: CredentialStatus.VALID, ...(result.refreshToken ? { refreshToken: result.refreshToken } : { accessToken: result.accessToken }), scopes: result.scopes, lastRefreshedAt: new Date() },
         }
 
         const { id, requiredErrors } = existing?._id

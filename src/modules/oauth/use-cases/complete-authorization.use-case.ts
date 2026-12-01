@@ -86,7 +86,7 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
 
     private validate (missingScopes: string[], result: OAuthResult, requiresRefreshToken: boolean): OAuthFailure | undefined {
         if (!result.accountId || !result.handle || !result.accessToken) return OAuthFailure.AUTH_ERROR
-        if (requiresRefreshToken && !result.refreshToken) return OAuthFailure.AUTH_ERROR
+        if (requiresRefreshToken && !result.refreshToken && result.expiresAt) return OAuthFailure.AUTH_ERROR
         if (missingScopes.length) return OAuthFailure.MISSING_SCOPES
 
         return undefined

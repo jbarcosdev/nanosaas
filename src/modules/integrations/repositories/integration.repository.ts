@@ -11,7 +11,7 @@ export class IntegrationRepository {
         collection: Collection.INTEGRATIONS,
         scoped: true,
         protectedFields: ['properties', ...integrationExtensions.protectedPaths()],
-        encrypted: ['credentials.refreshToken', 'credentials.apiKey'],
+        encrypted: ['credentials.refreshToken', 'credentials.accessToken', 'credentials.apiKey'],
     })
 
     public async create (integration: Integration, scope: Scope): Promise<Integration> {
