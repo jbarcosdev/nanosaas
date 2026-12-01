@@ -1,9 +1,9 @@
 import { BaseEntity, BaseEntityProps } from '@common/base/base.entity'
 import { applyExtensions, extensionsToJSON } from '@common/base/extension-registry'
 import { integrationExtensions } from '../helpers/integration-extensions'
-import { IntegrationKind, IntegrationOwnership, IntegrationService } from './integration-enums'
+import { IntegrationKind, IntegrationService } from './integration-enums'
 
-export { IntegrationKind, IntegrationOwnership, IntegrationService }
+export { IntegrationKind, IntegrationService }
 
 export enum DeletedReason {
     USER_DISCONNECTED = 'user_disconnected',

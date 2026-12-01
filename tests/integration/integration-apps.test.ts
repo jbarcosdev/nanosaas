@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb'
 import { Actor } from '@common/base/actor'
 import { OrgRole } from '@common/db'
 import { eventBus } from '@common/events'
-import { createIntegration, integrationServices, IntegrationOwnership, listIntegrations, updateIntegration } from '@modules/integrations'
+import { createIntegration, integrationServices, listIntegrations, updateIntegration } from '@modules/integrations'
 import { IntegrationPurposeHandler } from '@modules/integrations/purposes/integration.purpose'
 import { GetAccessTokenUseCase } from '@modules/integrations/use-cases/get-access-token.use-case'
 import { actorFor } from '../support/actors'
@@ -24,7 +24,7 @@ describe('the app of an integration', () => {
     beforeEach(() => {
         fakeMongo.reset()
         eventBus.clear()
-        integrationServices.setSource({ find: async service => service === 'slack' ? { service: 'slack', kind: 'chat', provider: 'slack', ownership: IntegrationOwnership.USER } : undefined, list: async () => [] })
+        integrationServices.setSource({ find: async service => service === 'slack' ? { service: 'slack', kind: 'chat', provider: 'slack' } : undefined, list: async () => [] })
     })
 
     afterEach(() => integrationServices.setSource(undefined))

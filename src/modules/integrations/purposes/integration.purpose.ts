@@ -3,9 +3,9 @@ import { HttpError, ErrorMessage } from '@common/error'
 import { Scope } from '@common/db'
 import { AuthorizationRequest, CompletedAuthorization, FailedAuthorization, OAuthPurpose, PreparedAuthorization } from '@modules/oauth/entities'
 import { oauthPurposes, OAuthPurposeHandler } from '@modules/oauth/purposes'
-import { CredentialStatus, CredentialType, IntegrationKind, IntegrationOwnership, IntegrationProps } from '../entities'
-import { scopeForService } from '../helpers/integration-access'
-import { integrationServices, ownershipOf } from '../helpers/service-catalog'
+import { CredentialStatus, CredentialType, IntegrationKind, IntegrationProps } from '../entities'
+import { scopeOfPerson } from '../helpers/integration-access'
+import { integrationServices } from '../helpers/service-catalog'
 import { IntegrationRepository } from '../repositories'
 import { CreateIntegrationUseCase } from '../use-cases/create-integration.use-case'
 import { UpdateIntegrationUseCase } from '../use-cases/update-integration.use-case'
@@ -46,9 +46,8 @@ export class IntegrationPurposeHandler implements OAuthPurposeHandler {
         const definition = await integrationServices.resolve(service)
         if (!definition) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service } })
 
-        const scope = await scopeForService(service, actor, Permission.INTEGRATIONS_MANAGE)
-        const mine = ownershipOf(definition) === IntegrationOwnership.USER ? { ownerId: this.integrationRepository._.parseId(actor?.userId) } : {}
-        const { items } = await this.integrationRepository.findByProps({ service: { $in: await integrationServices.siblings(service) }, appId: appId ?? null, ...mine } as any, { page: 1, limit: 1 }, scope)
+        const scope = scopeOfPerson({ actor })
+        const { items } = await this.integrationRepository.findByProps({ service: { $in: await integrationServices.siblings(service) }, appId: appId ?? null, ownerId: this.integrationRepository._.parseId(actor?.userId) } as any, { page: 1, limit: 1 }, scope)
 
         await this.options.onPrepare?.(request)
 
@@ -64,7 +63,7 @@ export class IntegrationPurposeHandler implements OAuthPurposeHandler {
 
         const detectScope = Scope.system('detect an account already linked to another user')
         const existing = await this.integrationRepository.findByExternalAccountId(service, result.accountId, detectScope, appId) ?? await this.integrationRepository.findByHandle(result.handle, detectScope, service, appId)
-        const foreign = existing && (String(existing.organizationId) !== actor!.activeOrganizationId || (ownershipOf(definition) === IntegrationOwnership.USER && String(existing.ownerId) !== actor!.userId))
+        const foreign = existing && String(existing.ownerId) !== actor!.userId
         if (foreign) return this.resultUrl(base, ResultPage.ERROR, service, isEmail ? LinkError.EMAIL_ALREADY_LINKED : LinkError.ACCOUNT_ALREADY_LINKED)
 
         const integration: IntegrationProps = {

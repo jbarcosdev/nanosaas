@@ -6,7 +6,7 @@ import { ActorLike } from '@common/base/actor'
 
 import { Integration, IntegrationProps } from '../entities'
 import { IntegrationEventPayload, IntegrationEventType } from '../events/integration.events'
-import { scopeForService } from '../helpers/integration-access'
+import { scopeOfPerson } from '../helpers/integration-access'
 import { integrationServices } from '../helpers/service-catalog'
 import { IntegrationRepository } from '../repositories'
 
@@ -34,11 +34,11 @@ export class CreateIntegrationUseCase extends BaseUseCase<Params, Output> {
 
         if (integration.service && !await integrationServices.resolve(integration.service)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_ENUM_VALUE, errorDetails: { value: integration.service } })
 
-        const scope = params.scope ?? await scopeForService(integration.service, actor, Permission.INTEGRATIONS_MANAGE)
+        const scope = scopeOfPerson(params)
         const created = await this.integrationRepository.create(Integration.fromJSON(integration), scope)
         const id = String(created._id)
 
-        const payload: IntegrationEventPayload = { integrationId: id, ownerId: actor.userId!, organizationId: actor.activeOrganizationId, service: created.service!, appId: created.appId }
+        const payload: IntegrationEventPayload = { integrationId: id, ownerId: actor.userId!, service: created.service!, appId: created.appId }
         const { errors, requiredErrors } = await this.events.publish({ type: IntegrationEventType.CREATED, payload })
 
         for (const error of errors) await this.reportError('Error handling the creation of an integration', { integrationId: id, service: created.service, error })

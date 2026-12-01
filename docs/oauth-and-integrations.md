@@ -21,7 +21,7 @@ The built in providers and services cover Google, Microsoft and GitHub. For any 
 
 ```ts
 import { GenericOAuthProvider, oauthProviders } from 'nanosaas/oauth'
-import { IntegrationOwnership, integrationServices } from 'nanosaas/integrations'
+import { integrationServices } from 'nanosaas/integrations'
 
 oauthProviders.setSource({
     find: async provider => {
@@ -37,7 +37,7 @@ integrationServices.setSource({
 })
 ```
 
-A service definition is `{ service, kind, provider, ownership }`. `kind` is free text.
+A service definition is `{ service, kind, provider }`. `kind` is free text.
 
 ## Social login
 
@@ -53,15 +53,14 @@ A service definition is `{ service, kind, provider, ownership }`. `kind` is free
 
 ## Integrations
 
-`nanosaas/integrations`: the way the system reaches a platform on behalf of an organization. Needs `integrations.read` to look and `integrations.manage` to connect, change, disconnect and get an access token.
+`nanosaas/integrations`: the way the system reaches a platform on behalf of a person. An integration belongs to the person who connected it, never to an organization: any person connects, lists, updates, disconnects and uses their own with no permission, from any organization of theirs or from none, and nobody else can see or use it, not even an owner or an admin. What several people share (a key of the team, a connector) is the job of your app, not of an integration.
 
 - `createIntegration`, `updateIntegration`, `getIntegration`, `listIntegrations`, `deleteIntegration`, `getIntegrationAccessToken`, `checkIntegrationCredentials`.
 - The refresh token and the `apiKey` are stored encrypted by the repository (see [encryption](encryption.md)) and never leave it in a view; `getIntegrationAccessToken` exchanges it and marks the credentials `revoked` when the provider answers `invalid_grant`.
 - Disconnecting is a soft delete that moves `handle` and `externalAccountId` to `deletedHandle` and `deletedExternalAccountId`, so the account can be linked again and a webhook of an orphan can still be stopped.
 - `integrationServices.register({ service, kind, provider })` adds a service in code; the built in ones are `gmail`, `outlook`, `gcalendar`, `gdrive`. To add services from data, see [providers and services that only your app knows](#providers-and-services-that-only-your-app-knows).
-- Ownership: a service belongs to the organization (`IntegrationOwnership.ORGANIZATION`, the default) or to each person (`IntegrationOwnership.USER`). The first needs `integrations.read` and `integrations.manage`, as always. For the second, any member connects, lists, updates and disconnects their own integration with no permission, and nobody else can see or use it: not the owner, not an admin, not a role with `integrations.read`. A listing without a `service` filter returns your own integrations of personal services, plus the ones of the organization if you can read them.
-- `getIntegrationAccessToken({ actor, id })` or `getIntegrationAccessToken({ actor, service })`. With `service` (only for services that belong to the person) it finds the integration of the actor for that service. An OAuth integration is exchanged with its refresh token; an integration with an API key (`CredentialType.API_KEY`) answers the key as the `accessToken`, with no expiry and no call to a provider. It answers 404 when the person has not connected the service and 409 `INTEGRATION_REVOKED` when the provider refused the refresh token.
-- `registerIntegrationPurpose({ appUrl, returnPath, localized, onPrepare, onCompleted })` registers the `integration` purpose and decides the redirect URLs (`<appUrl>/<language><returnPath>/success|error?service=..`). An account linked by another organization is refused (`email_already_linked` or `account_already_linked`).
+- `getIntegrationAccessToken({ actor, id })` or `getIntegrationAccessToken({ actor, service })`. With `service` it finds the integration of the actor for that service. An OAuth integration is exchanged with its refresh token; an integration with an API key (`CredentialType.API_KEY`) answers the key as the `accessToken`, with no expiry and no call to a provider. It answers 404 when the person has not connected the service and 409 `INTEGRATION_REVOKED` when the provider refused the refresh token.
+- `registerIntegrationPurpose({ appUrl, returnPath, localized, onPrepare, onCompleted })` registers the `integration` purpose and decides the redirect URLs (`<appUrl>/<language><returnPath>/success|error?service=..`). An account linked by another person is refused (`email_already_linked` or `account_already_linked`).
 - Events: `IntegrationEventType.CREATED`, `UPDATED` (with `credentialsChanged`), `DELETED` (before the soft delete, so subscribers can still reach the provider). Create and update return the `requiredErrors` of the subscribers.
 
 ## Apps of the same service

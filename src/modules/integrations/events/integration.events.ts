@@ -7,7 +7,6 @@ export enum IntegrationEventType {
 export interface IntegrationEventPayload {
     integrationId: string
     ownerId: string
-    organizationId?: string
     service: string
     appId?: string
     credentialsChanged?: boolean

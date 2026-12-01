@@ -238,13 +238,14 @@ describe('oauth keeps the organization of who started the flow', () => {
 
     afterEach(() => resetConfig())
 
-    it('creates the integration in the organization that started it, and redirects in the language of the user', async () => {
-        const { organization, complete, begin } = await setup()
+    it('creates the integration of the person that started it, with no organization, and redirects in the language of the user', async () => {
+        const { owner, organization, complete, begin } = await setup()
 
         const url = await complete.execute({ provider: 'google', code: 'c', state: await begin(organization._id) })
 
         expect(url).toBe('https://app.example.com/en/settings/success?service=gmail')
-        expect(String(fakeMongo.collection('integrations').docs[0].organizationId)).toBe(organization._id)
+        expect(String(fakeMongo.collection('integrations').docs[0].ownerId)).toBe(owner.id)
+        expect(fakeMongo.collection('integrations').docs[0].organizationId).toBeUndefined()
     })
 
     it('does not link anything when the user left the organization in the middle of the flow', async () => {
@@ -258,9 +259,9 @@ describe('oauth keeps the organization of who started the flow', () => {
         expect(other.id).not.toBe(owner.id)
     })
 
-    it('refuses to create the integration without an organization, as the purpose needs a tenant', async () => {
+    it('creates the integration of a person that has no organization', async () => {
         const { complete, begin } = await setup()
 
-        await expect(complete.execute({ provider: 'google', code: 'c', state: await begin(undefined) })).resolves.toContain('/error?service=gmail&message=link_failed')
+        await expect(complete.execute({ provider: 'google', code: 'c', state: await begin(undefined) })).resolves.toContain('/success?service=gmail')
     })
 })

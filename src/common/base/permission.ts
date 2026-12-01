@@ -9,8 +9,6 @@ export enum Permission {
     GROUPS_MANAGE = 'groups.manage',
     BILLING_READ = 'billing.read',
     BILLING_MANAGE = 'billing.manage',
-    INTEGRATIONS_READ = 'integrations.read',
-    INTEGRATIONS_MANAGE = 'integrations.manage',
     ACTIVITIES_READ = 'activities.read',
 }
 

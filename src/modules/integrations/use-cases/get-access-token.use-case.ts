@@ -1,11 +1,10 @@
-import { Permission } from '@common/base/permission'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { Scope } from '@common/db'
 import { HttpRequestError } from '@common/helpers/http'
 import { oauthProviders, OAuthProviderRegistry } from '@modules/oauth/providers'
-import { CredentialStatus, CredentialType, IntegrationOwnership, IntegrationProps } from '../entities'
-import { resolveAccess } from '../helpers/integration-access'
-import { integrationServices, ownershipOf } from '../helpers/service-catalog'
+import { CredentialStatus, CredentialType, IntegrationProps } from '../entities'
+import { scopeOfPerson } from '../helpers/integration-access'
+import { integrationServices } from '../helpers/service-catalog'
 import { IntegrationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
@@ -66,16 +65,16 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
         const { id, service, appId, actor } = params
 
         if (id) {
-            const scope = await resolveAccess(this.integrationRepository, { id, actor, scope: params.scope }, Permission.INTEGRATIONS_MANAGE)
+            const scope = scopeOfPerson(params)
 
             return { scope, integration: await this.integrationRepository.findById(id, scope) }
         }
 
         const definition = service ? await integrationServices.resolve(service) : undefined
-        if (!definition || ownershipOf(definition) !== IntegrationOwnership.USER) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service } })
+        if (!definition) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service } })
         if (!actor?.userId) this.throwError401()
 
-        const scope = params.scope ?? Scope.canEdit(actor)
+        const scope = scopeOfPerson(params)
         const { items } = await this.integrationRepository.findByProps({ service, appId: appId ?? null, ownerId: this.integrationRepository._.parseId(actor.userId) }, { page: 1, limit: 1 }, scope)
 
         return { scope, integration: items[0]?._id ? await this.integrationRepository.findById(String(items[0]._id), scope) : null }

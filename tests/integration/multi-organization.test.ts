@@ -78,7 +78,7 @@ describe('a user with a role in each organization', () => {
         const b = list.find(item => item._id === orgB)!
 
         expect(a.role).toBe(OrgRole.ADMIN)
-        expect(a.permissions).toEqual(expect.arrayContaining([Permission.BILLING_MANAGE, Permission.MEMBERS_MANAGE, Permission.INTEGRATIONS_MANAGE]))
+        expect(a.permissions).toEqual(expect.arrayContaining([Permission.BILLING_MANAGE, Permission.MEMBERS_MANAGE]))
         expect(a.permissions).not.toContain(Permission.ORGANIZATION_DELETE)
         expect(b.role).toBe(OrgRole.MEMBER)
         expect(b.permissions).toEqual([Permission.MEMBERS_READ, Permission.ORGANIZATION_READ])
@@ -109,7 +109,7 @@ describe('a user with a role in each organization', () => {
 
     it('keeps the data of each organization apart, for the same user', async () => {
         permissions.register('agents.read')
-        defineRole({ key: 'viewer', permissions: [Permission.BILLING_READ, Permission.INTEGRATIONS_READ] })
+        defineRole({ key: 'viewer', permissions: [Permission.BILLING_READ, Permission.GROUPS_READ] })
         await assignMemberRoles({ actor: bob.actor, organizationId: orgB, userId: ana.id, payload: { roles: ['viewer'] } })
         const inBWithRole = ana.actor.withOrganization(orgB, OrgRole.MEMBER, ['viewer'])
 
@@ -119,7 +119,7 @@ describe('a user with a role in each organization', () => {
         expect(await listBillingAccounts({ actor: inA() })).toHaveLength(1)
         expect(await listBillingAccounts({ actor: inBWithRole })).toHaveLength(0)
         expect((await listIntegrations({ actor: inA() })).items).toHaveLength(1)
-        expect((await listIntegrations({ actor: inBWithRole })).items).toHaveLength(0)
+        expect((await listIntegrations({ actor: inBWithRole })).items).toHaveLength(1)
     })
 
     it('loses a role in one organization without losing the other', async () => {

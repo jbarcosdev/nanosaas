@@ -1,11 +1,10 @@
 import { OAuthProvider } from '@modules/oauth/entities'
-import { IntegrationKind, IntegrationOwnership, IntegrationService } from '../entities/integration-enums'
+import { IntegrationKind, IntegrationService } from '../entities/integration-enums'
 
 export interface ServiceDefinition {
     service: string
     kind: string
     provider: string
-    ownership?: IntegrationOwnership
 }
 
 export interface IntegrationServiceSource {
@@ -71,8 +70,6 @@ export class IntegrationServiceCatalog {
         return (await this.list()).filter(definition => definition.provider === provider).map(definition => definition.service)
     }
 }
-
-export const ownershipOf = (definition?: ServiceDefinition): IntegrationOwnership => definition?.ownership ?? IntegrationOwnership.ORGANIZATION
 
 export const integrationServices = new IntegrationServiceCatalog()
 

@@ -10,14 +10,13 @@ export class IntegrationRepository {
     public readonly _ = new MongoRepository<IntegrationProps>({
         collection: Collection.INTEGRATIONS,
         scoped: true,
-        tenant: true,
         protectedFields: ['properties', ...integrationExtensions.protectedPaths()],
         encrypted: ['credentials.refreshToken', 'credentials.apiKey'],
     })
 
     public async create (integration: Integration, scope: Scope): Promise<Integration> {
-        const { _id, ownerId, organizationId, createdAt, createdBy } = await this._.createOne({ payload: integration.toJSON(), scope })
-        Object.assign(integration, { _id, ownerId, organizationId, createdAt, createdBy })
+        const { _id, ownerId, createdAt, createdBy } = await this._.createOne({ payload: integration.toJSON(), scope })
+        Object.assign(integration, { _id, ownerId, createdAt, createdBy })
 
         return integration
     }
@@ -87,7 +86,6 @@ export const INTEGRATION_INDEXES: IndexSpec[] = [{
     collection: Collection.INTEGRATIONS,
     indexes: [
         { key: { ownerId: 1, service: 1, appId: 1 } },
-        { key: { organizationId: 1, service: 1 }, sparse: true },
         { key: { service: 1, appId: 1, externalAccountId: 1 }, unique: true, partialFilterExpression: { externalAccountId: { $type: 'string' } } },
         { key: { deletedHandle: 1 }, sparse: true },
     ],

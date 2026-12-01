@@ -13,7 +13,6 @@ import { CheckIntegrationCredentialsUseCase } from '@modules/integrations/use-ca
 import { GetAccessTokenUseCase } from '@modules/integrations/use-cases/get-access-token.use-case'
 import { OAuthProviderRegistry } from '@modules/oauth/providers'
 import { CipherPurpose, dataContext, decrypt } from '@common/crypto'
-import { Permission, defineRole, roles } from '@common/base'
 import { fakeMongo } from '../support/fake-mongo-client'
 
 jest.mock('@common/db', () => jest.requireActual('@common/db'))
@@ -44,16 +43,18 @@ describe('integrations', () => {
 
     afterEach(() => resetConfig())
 
-    it('creates the integration for the organization and publishes it', async () => {
+    it('creates the integration for the person, with no organization, and publishes it', async () => {
         const created = jest.fn(async () => undefined)
         eventBus.subscribe(IntegrationEventType.CREATED, created)
-        const user = userIn(organizationId)
+        const ana = userIn(organizationId)
 
-        const { id, requiredErrors } = await createIntegration({ actor: user, payload: payload() })
+        const { id, requiredErrors } = await createIntegration({ actor: ana, payload: payload() })
 
+        const [doc] = fakeMongo.collection('integrations').docs
         expect(requiredErrors).toEqual([])
-        expect(String(fakeMongo.collection('integrations').docs[0].organizationId)).toBe(organizationId)
-        expect(created).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ integrationId: id, organizationId, service: 'gmail' }) }))
+        expect(String(doc.ownerId)).toBe(ana.userId)
+        expect(doc.organizationId).toBeUndefined()
+        expect(created).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ integrationId: id, ownerId: ana.userId, service: 'gmail' }) }))
     })
 
     it('refuses a service that nobody registered and accepts one the app registers', async () => {
@@ -63,67 +64,60 @@ describe('integrations', () => {
         await expect(createIntegration({ actor: userIn(organizationId), payload: payload({ service: 'slack', externalAccountId: 's-1' }) })).resolves.toBeDefined()
     })
 
-    it('shares the integrations inside the organization and hides them from the others', async () => {
-        const { id } = await createIntegration({ actor: userIn(organizationId), payload: payload() })
+    it('keeps the integration of a person from everybody else, owners and admins included, and gives it to them in any organization', async () => {
+        const ana = userIn(organizationId)
+        const { id } = await createIntegration({ actor: ana, payload: payload() })
+        const inOther = actorFor({ _id: new ObjectId(ana.userId), email: 'a@mail.com', firstName: 'Ana' }, otherOrganizationId, OrgRole.MEMBER)
+        const alone = actorFor({ _id: new ObjectId(ana.userId), email: 'a@mail.com', firstName: 'Ana' })
+        const neighbour = userIn(organizationId, OrgRole.ADMIN)
 
-        expect((await getIntegration({ actor: userIn(organizationId), id })).handle).toBe('ana@gmail.com')
-        expect((await listIntegrations({ actor: userIn(organizationId) })).items).toHaveLength(1)
-        await expect(getIntegration({ actor: userIn(otherOrganizationId), id })).rejects.toMatchObject({ statusCode: 404 })
-        expect((await listIntegrations({ actor: userIn(otherOrganizationId) })).items).toHaveLength(0)
+        expect((await getIntegration({ actor: ana, id })).handle).toBe('ana@gmail.com')
+        expect((await getIntegration({ actor: inOther, id })).handle).toBe('ana@gmail.com')
+        expect((await listIntegrations({ actor: alone })).items).toHaveLength(1)
+        await expect(getIntegration({ actor: neighbour, id })).rejects.toMatchObject({ statusCode: 404 })
+        expect((await listIntegrations({ actor: neighbour })).items).toHaveLength(0)
     })
 
     it('lists by kind and by service, and never returns the credentials', async () => {
-        await createIntegration({ actor: userIn(organizationId), payload: payload() })
-        await createIntegration({ actor: userIn(organizationId), payload: payload({ service: 'gcalendar', externalAccountId: 'g-2', handle: 'cal' }) })
+        const ana = userIn(organizationId)
+        await createIntegration({ actor: ana, payload: payload() })
+        await createIntegration({ actor: ana, payload: payload({ service: 'gcalendar', externalAccountId: 'g-2', handle: 'cal' }) })
 
-        const emails = await listIntegrations({ actor: userIn(organizationId), kind: 'email' })
+        const emails = await listIntegrations({ actor: ana, kind: 'email' })
 
         expect(emails.items.map(item => item.service)).toEqual(['gmail'])
         expect(JSON.stringify(emails)).not.toContain('refreshToken')
-        await expect(listIntegrations({ actor: userIn(organizationId), service: 'nope' })).rejects.toMatchObject({ statusCode: 400 })
+        await expect(listIntegrations({ actor: ana, service: 'nope' })).rejects.toMatchObject({ statusCode: 400 })
     })
 
     it('updates the credentials and tells the subscribers that they changed', async () => {
         const updated = jest.fn(async () => undefined)
         eventBus.subscribe(IntegrationEventType.UPDATED, updated)
-        const { id } = await createIntegration({ actor: userIn(organizationId), payload: payload() })
+        const ana = userIn(organizationId)
+        const { id } = await createIntegration({ actor: ana, payload: payload() })
 
-        await updateIntegration({ actor: userIn(organizationId), id, payload: { credentials: { status: 'revoked' } } as any })
+        await updateIntegration({ actor: ana, id, payload: { credentials: { status: 'revoked' } } as any })
 
         expect(updated).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ credentialsChanged: true }) }))
-        await expect(updateIntegration({ actor: userIn(otherOrganizationId), id, payload: { handle: 'x' } })).rejects.toMatchObject({ statusCode: 404 })
+        await expect(updateIntegration({ actor: userIn(organizationId), id, payload: { handle: 'x' } })).rejects.toMatchObject({ statusCode: 404 })
     })
 
     it('disconnects with a soft delete that frees the account and keeps the handle for the webhooks', async () => {
         const deleted = jest.fn(async () => undefined)
         eventBus.subscribe(IntegrationEventType.DELETED, deleted)
-        const { id } = await createIntegration({ actor: userIn(organizationId), payload: payload() })
+        const ana = userIn(organizationId, OrgRole.MEMBER)
+        const { id } = await createIntegration({ actor: ana, payload: payload() })
 
-        await deleteIntegration({ actor: userIn(organizationId, OrgRole.ADMIN), id })
+        await deleteIntegration({ actor: ana, id })
 
         const [doc] = fakeMongo.collection('integrations').docs
         expect(doc).toMatchObject({ deletedHandle: 'ana@gmail.com', deletedExternalAccountId: 'g-1', deletedReason: 'user_disconnected' })
         expect(doc.handle).toBeUndefined()
         expect(doc.deletedAt).toBeInstanceOf(Date)
         expect(deleted).toHaveBeenCalledTimes(1)
-        expect((await listIntegrations({ actor: userIn(organizationId) })).items).toHaveLength(0)
+        expect((await listIntegrations({ actor: ana })).items).toHaveLength(0)
         const found = await new IntegrationRepository().findDeletedByHandle('ana@gmail.com', Scope.system('test'))
         expect(found?.credentials?.refreshToken).toBe('enc')
-    })
-
-    it('hides the integrations from a plain member and lets a role of the product see them without changing them', async () => {
-        roles.clear()
-        defineRole({ key: 'integrations_viewer', permissions: [Permission.INTEGRATIONS_READ] })
-        const { id } = await createIntegration({ actor: userIn(organizationId), payload: payload() })
-        const member = () => userIn(organizationId, OrgRole.MEMBER)
-        const viewer = () => userIn(organizationId, OrgRole.MEMBER, ['integrations_viewer'])
-
-        await expect(listIntegrations({ actor: member() })).rejects.toMatchObject({ statusCode: 403 })
-        await expect(getIntegration({ actor: member(), id })).rejects.toMatchObject({ statusCode: 403 })
-        expect((await listIntegrations({ actor: viewer() })).items).toHaveLength(1)
-        await expect(deleteIntegration({ actor: viewer(), id })).rejects.toMatchObject({ statusCode: 403 })
-        await expect(updateIntegration({ actor: viewer(), id, payload: { handle: 'x' } })).rejects.toMatchObject({ statusCode: 403 })
-        roles.clear()
     })
 
     it('keeps the data of an extension, and the client cannot write the protected ones', async () => {
@@ -183,7 +177,7 @@ describe('integrations', () => {
             result: { accountId: 'g-1', handle: 'ana@gmail.com', accessToken: 'a', refreshToken: 'r', scopes: ['gmail'], ...extra },
         }) as any
 
-        it('creates the integration of the organization and redirects to the success page', async () => {
+        it('creates the integration of the person and redirects to the success page', async () => {
             const onCompleted = jest.fn(async () => undefined)
 
             const url = await handler(onCompleted).complete(completed(userIn(organizationId)))
@@ -193,18 +187,19 @@ describe('integrations', () => {
             expect(storedToken()).toBe('r')
         })
 
-        it('updates the integration when the same organization links the account again', async () => {
-            await handler().complete(completed(userIn(organizationId)))
-            await handler().complete(completed(userIn(organizationId), { refreshToken: 'r2' }))
+        it('updates the integration when the same person links the account again, from any organization', async () => {
+            const ana = userIn(organizationId)
+            await handler().complete(completed(ana))
+            await handler().complete(completed(actorFor({ _id: new ObjectId(ana.userId), email: 'a@mail.com', firstName: 'Ana' }, otherOrganizationId, OrgRole.MEMBER), { refreshToken: 'r2' }))
 
             expect(fakeMongo.collection('integrations').docs).toHaveLength(1)
             expect(storedToken()).toBe('r2')
         })
 
-        it('refuses an account that another organization already linked, saying it is an email for the email services', async () => {
+        it('refuses an account that another person already linked, saying it is an email for the email services', async () => {
             await handler().complete(completed(userIn(organizationId)))
 
-            const url = await handler().complete(completed(userIn(otherOrganizationId)))
+            const url = await handler().complete(completed(userIn(organizationId)))
 
             expect(url).toContain('/error?service=gmail&message=email_already_linked')
             expect(fakeMongo.collection('integrations').docs).toHaveLength(1)

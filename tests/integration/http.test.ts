@@ -54,7 +54,7 @@ describe('http', () => {
         fakeMongo.reset()
         roles.clear()
         defineRole({ key: 'accountant', permissions: [Permission.BILLING_READ] })
-        defineRole({ key: 'developer', permissions: [Permission.INTEGRATIONS_READ] })
+        defineRole({ key: 'developer', permissions: [Permission.GROUPS_READ] })
         owner = await makeUser('owner@mail.com')
         accountant = await makeUser('accountant@mail.com')
         developer = await makeUser('developer@mail.com')

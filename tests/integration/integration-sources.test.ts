@@ -3,7 +3,7 @@ import { Actor } from '@common/base/actor'
 import { OrgRole, Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { Permission, defineRole, roles } from '@common/base'
-import { createIntegration, deleteIntegration, getIntegration, integrationServices, IntegrationOwnership, listIntegrations, updateIntegration } from '@modules/integrations'
+import { createIntegration, deleteIntegration, getIntegration, integrationServices, listIntegrations, updateIntegration } from '@modules/integrations'
 import { GetAccessTokenUseCase } from '@modules/integrations/use-cases/get-access-token.use-case'
 import { OAuthProviderRegistry } from '@modules/oauth/providers'
 import { actorFor } from '../support/actors'
@@ -32,9 +32,9 @@ describe('integration services from a source', () => {
         eventBus.clear()
         roles.clear()
         integrationServices.setSource(sourceOf([
-            { service: 'zainar', kind: 'mcp', provider: 'zainar', ownership: IntegrationOwnership.USER },
+            { service: 'zainar', kind: 'mcp', provider: 'zainar' },
             { service: 'crm', kind: 'mcp', provider: 'crm' },
-            { service: 'gmail', kind: 'chat', provider: 'other', ownership: IntegrationOwnership.USER },
+            { service: 'gmail', kind: 'chat', provider: 'other' },
         ]))
     })
 
@@ -68,28 +68,15 @@ describe('integration services from a source', () => {
     })
 
     it('keeps the integration of a person from everybody else, owners and admins included', async () => {
-        defineRole({ key: 'integrations_viewer', permissions: [Permission.INTEGRATIONS_READ] })
         const ana = userIn()
         const { id } = await createIntegration({ actor: ana, payload: connection('zainar') })
-        await createIntegration({ actor: userIn(OrgRole.OWNER), payload: connection('crm') })
 
-        for (const other of [userIn(), userIn(OrgRole.ADMIN), userIn(OrgRole.OWNER), userIn(OrgRole.MEMBER, ['integrations_viewer'])]) {
+        for (const other of [userIn(), userIn(OrgRole.ADMIN), userIn(OrgRole.OWNER)]) {
             await expect(getIntegration({ actor: other, id })).rejects.toMatchObject({ statusCode: 404 })
             await expect(updateIntegration({ actor: other, id, payload: { handle: 'x' } })).rejects.toMatchObject({ statusCode: 404 })
             await expect(deleteIntegration({ actor: other, id })).rejects.toMatchObject({ statusCode: 404 })
-            expect((await listIntegrations({ actor: other })).items.some(item => item.service === 'zainar')).toBe(false)
+            expect((await listIntegrations({ actor: other })).items).toEqual([])
         }
-
-        expect((await listIntegrations({ actor: userIn(OrgRole.OWNER) })).items.map(item => item.service)).toEqual(['crm'])
-        await expect(listIntegrations({ actor: userIn(OrgRole.OWNER), service: 'zainar' })).resolves.toMatchObject({ items: [] })
-    })
-
-    it('still asks for a permission to see the integrations of the organization', async () => {
-        const member = userIn()
-
-        await expect(listIntegrations({ actor: member, service: 'crm' })).rejects.toMatchObject({ statusCode: 403 })
-        await expect(createIntegration({ actor: member, payload: connection('crm') })).rejects.toMatchObject({ statusCode: 403 })
-        expect((await listIntegrations({ actor: member })).items).toEqual([])
     })
 
     describe('access token', () => {
@@ -104,22 +91,22 @@ describe('integration services from a source', () => {
             expect(refresh).toHaveBeenCalledWith('refresh-1')
         })
 
-        it('answers 404 to a person that has not connected the service, and 400 to a service that is not personal', async () => {
+        it('answers 404 to a person that has not connected the service, and 400 to a service that nobody knows', async () => {
             const refresh = jest.fn()
             await createIntegration({ actor: userIn(), payload: connection('zainar') })
 
             await expect(new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: userIn(), service: 'zainar' })).rejects.toMatchObject({ statusCode: 404 })
-            await expect(new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: userIn(OrgRole.OWNER), service: 'crm' })).rejects.toMatchObject({ statusCode: 400 })
+            await expect(new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: userIn(), service: 'nope' })).rejects.toMatchObject({ statusCode: 400 })
             expect(refresh).not.toHaveBeenCalled()
         })
 
-        it('returns the api key of a shared integration without calling any provider', async () => {
+        it('returns the api key of an integration without calling any provider, and only to its person', async () => {
             const refresh = jest.fn()
-            const owner = userIn(OrgRole.OWNER)
-            const { id } = await createIntegration({ actor: owner, payload: { service: 'crm', handle: 'Service account', credentials: { type: 'api_key', status: 'valid', apiKey: 'key-123' } } as any })
+            const ana = userIn()
+            const { id } = await createIntegration({ actor: ana, payload: { service: 'crm', handle: 'Service account', credentials: { type: 'api_key', status: 'valid', apiKey: 'key-123' } } as any })
 
-            expect(await new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: owner, id })).toEqual({ accessToken: 'key-123' })
-            await expect(new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: userIn(), id })).rejects.toMatchObject({ statusCode: 403 })
+            expect(await new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: ana, id })).toEqual({ accessToken: 'key-123' })
+            await expect(new GetAccessTokenUseCase(undefined, registry(refresh)).execute({ actor: userIn(OrgRole.OWNER), id })).rejects.toMatchObject({ statusCode: 404 })
             expect(refresh).not.toHaveBeenCalled()
         })
 

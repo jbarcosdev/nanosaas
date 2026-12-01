@@ -19,8 +19,8 @@ const MAPPINGS: Record<string, Mapping> = {
     [OrganizationEventType.CREATED]: { type: ActivityType.ORGANIZATION_CREATED, subject: (payload: OrganizationEventPayload) => ({ ownerId: payload.userId, organizationId: payload.organizationId }) },
     [OrganizationEventType.MEMBER_ADDED]: { type: ActivityType.ORGANIZATION_MEMBER_ADDED, subject: (payload: OrganizationEventPayload) => ({ ownerId: payload.userId, organizationId: payload.organizationId }) },
     [OrganizationEventType.MEMBER_REMOVED]: { type: ActivityType.ORGANIZATION_MEMBER_REMOVED, subject: (payload: OrganizationEventPayload) => ({ ownerId: payload.userId, organizationId: payload.organizationId }) },
-    [IntegrationEventType.CREATED]: { type: ActivityType.INTEGRATION_CONNECTED, subject: (payload: IntegrationEventPayload) => ({ ownerId: payload.ownerId, organizationId: payload.organizationId }), properties: (payload: IntegrationEventPayload) => ({ service: payload.service }) },
-    [IntegrationEventType.DELETED]: { type: ActivityType.INTEGRATION_DISCONNECTED, subject: (payload: IntegrationEventPayload) => ({ ownerId: payload.ownerId, organizationId: payload.organizationId }), properties: (payload: IntegrationEventPayload) => ({ service: payload.service }) },
+    [IntegrationEventType.CREATED]: { type: ActivityType.INTEGRATION_CONNECTED, subject: (payload: IntegrationEventPayload) => ({ ownerId: payload.ownerId }), properties: (payload: IntegrationEventPayload) => ({ service: payload.service }) },
+    [IntegrationEventType.DELETED]: { type: ActivityType.INTEGRATION_DISCONNECTED, subject: (payload: IntegrationEventPayload) => ({ ownerId: payload.ownerId }), properties: (payload: IntegrationEventPayload) => ({ service: payload.service }) },
     [BillingEventType.SUBSCRIPTION_CHANGED]: {
         type: ActivityType.SUBSCRIPTION_CHANGED,
         subject: (payload: { subscription?: SubscriptionProps }) => ({ ownerId: payload.subscription?.ownerId ? String(payload.subscription.ownerId) : undefined, organizationId: payload.subscription?.organizationId ? String(payload.subscription.organizationId) : undefined }),

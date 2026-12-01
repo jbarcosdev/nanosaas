@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Breaking: an integration belongs to the person who connected it, never to an organization. It carries no `organizationId`, any person connects, lists, updates, disconnects and uses their own with no permission, from any organization of theirs or from none, and nobody else sees it, not even an owner or an admin. An account that another person already linked is refused (`email_already_linked` or `account_already_linked`). Integrations stored with an `organizationId` keep working for the person that connected them, in any organization.
+- Removed: `IntegrationOwnership`, the `ownership` of a service definition, the permissions `integrations.read` and `integrations.manage` (take them out of your roles), the `organizationId` of the integration events and the index `(organizationId, service)` of `INTEGRATION_INDEXES`. What several people share, such as a key of the team, is not an integration anymore: keep it in your app.
+
 ## 0.7.0
 
 - Origin of an organization: `source` (a text that your app defines, such as the panel or an API), `externalId` (the id of the customer in the system that created it, unique) and `domains` (the email domains that belong to it, each one to a single organization), plus `source` in the membership and in `MemberView` (how the person joined). The people of an organization cannot write them, only a trusted flow can, and `cleanDomains` and `domainOfEmail` are in the helpers. `ORGANIZATION_INDEXES` has the unique indexes of `externalId` and `domains`, which `ensureIndexes` creates.

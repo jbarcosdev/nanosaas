@@ -20,7 +20,7 @@ The role is the membership of a user in an organization, one document per user a
 | `admin` | all of them except `organization.delete` and `ownership.manage` |
 | `member` | `organization.read`, `members.read` |
 
-The permissions of the core are in `Permission`: `organization.read|update|delete`, `ownership.manage`, `members.read|manage`, `groups.read|manage`, `billing.read|manage`, `integrations.read|manage`, `activities.read`. A plain member sees the organization and who is in it, nothing else: billing, integrations, groups and the activity need a role.
+The permissions of the core are in `Permission`: `organization.read|update|delete`, `ownership.manage`, `members.read|manage`, `groups.read|manage`, `billing.read|manage`, `activities.read`. A plain member sees the organization and who is in it, nothing else: billing, groups and the activity need a role.
 
 ## Define the roles of your product
 
