@@ -18,6 +18,7 @@ export interface CodeExchangeParams {
 
 export interface RefreshedToken {
     accessToken: string
+    refreshToken?: string
     expiresAt?: Date
     scopes: string[]
 }

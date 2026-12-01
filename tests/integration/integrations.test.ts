@@ -151,6 +151,48 @@ describe('integrations', () => {
             expect(storedToken()).toBe('refresh-1')
         })
 
+        it('keeps the new refresh token that the provider gives, so the next refresh uses it', async () => {
+            const refresh = jest.fn()
+                .mockResolvedValueOnce({ accessToken: 'access-1', refreshToken: 'refresh-2', scopes: [] })
+                .mockResolvedValueOnce({ accessToken: 'access-2', refreshToken: 'refresh-3', scopes: [] })
+            const { id, user } = await connect()
+            const getAccessToken = new GetAccessTokenUseCase(undefined, registryWith(refresh))
+
+            await getAccessToken.execute({ actor: user, id })
+            expect(storedToken()).toBe('refresh-2')
+
+            await getAccessToken.execute({ actor: user, id })
+            expect(refresh).toHaveBeenNthCalledWith(2, 'refresh-2')
+            expect(storedToken()).toBe('refresh-3')
+        })
+
+        it('does not write when the provider gives the same refresh token or none', async () => {
+            const save = jest.spyOn(IntegrationRepository.prototype, 'saveRefreshToken')
+            const refresh = jest.fn()
+                .mockResolvedValueOnce({ accessToken: 'access-1', refreshToken: 'refresh-1', scopes: [] })
+                .mockResolvedValueOnce({ accessToken: 'access-2', scopes: [] })
+            const { id, user } = await connect()
+            const getAccessToken = new GetAccessTokenUseCase(undefined, registryWith(refresh))
+
+            await getAccessToken.execute({ actor: user, id })
+            await getAccessToken.execute({ actor: user, id })
+
+            expect(save).not.toHaveBeenCalled()
+            expect(storedToken()).toBe('refresh-1')
+            save.mockRestore()
+        })
+
+        it('still answers the access token when the new refresh token cannot be saved', async () => {
+            const save = jest.spyOn(IntegrationRepository.prototype, 'saveRefreshToken').mockRejectedValue(new Error('database is down'))
+            const refresh = jest.fn(async () => ({ accessToken: 'access-1', refreshToken: 'refresh-2', scopes: [] }))
+            const { id, user } = await connect()
+
+            const result = await new GetAccessTokenUseCase(undefined, registryWith(refresh)).execute({ actor: user, id })
+
+            expect(result.accessToken).toBe('access-1')
+            save.mockRestore()
+        })
+
         it('marks the credentials as revoked when the provider says the grant is gone', async () => {
             const refresh = jest.fn(async () => { throw new HttpRequestError(400, { error: 'invalid_grant' }) })
             const { id, user } = await connect()

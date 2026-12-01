@@ -111,6 +111,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
 
         return {
             accessToken: data.access_token ?? '',
+            refreshToken: data.refresh_token,
             expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000) : undefined,
             scopes: data.scope?.split(' ') ?? [],
         }

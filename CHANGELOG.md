@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- A refresh token that the provider rotates is kept: when a refresh answers a new `refresh_token`, `getIntegrationAccessToken` saves it (`RefreshedToken` has `refreshToken`, and `OAuth2Provider` reads it), so the next refresh uses it. Providers whose refresh tokens work only once, such as Slack with token rotation, failed on the second refresh before. If saving fails the access token is still answered and the error is reported, as the clients of Gmail and Outlook of sofi did.
+
 ## 0.8.0
 
 - Breaking: an integration belongs to the person who connected it, never to an organization. It carries no `organizationId`, any person connects, lists, updates, disconnects and uses their own with no permission, from any organization of theirs or from none, and nobody else sees it, not even an owner or an admin. An account that another person already linked is refused (`email_already_linked` or `account_already_linked`). Integrations stored with an `organizationId` keep working for the person that connected them, in any organization.

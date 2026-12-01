@@ -48,6 +48,8 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
         try {
             const refreshed = await adapter.refreshAccessToken(integration.credentials.refreshToken)
 
+            if (refreshed.refreshToken && refreshed.refreshToken !== integration.credentials.refreshToken) await this.keepRotatedRefreshToken(id, refreshed.refreshToken, integration.service, scope)
+
             if (integration.credentials.status !== CredentialStatus.VALID) await this.integrationRepository.markCredentials(id, CredentialStatus.VALID, scope)
 
             return { accessToken: refreshed.accessToken, expiresAt: refreshed.expiresAt }
@@ -78,6 +80,14 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
         const { items } = await this.integrationRepository.findByProps({ service, appId: appId ?? null, ownerId: this.integrationRepository._.parseId(actor.userId) }, { page: 1, limit: 1 }, scope)
 
         return { scope, integration: items[0]?._id ? await this.integrationRepository.findById(String(items[0]._id), scope) : null }
+    }
+
+    private async keepRotatedRefreshToken (id: string, refreshToken: string, service: string, scope: Scope): Promise<void> {
+        try {
+            await this.integrationRepository.saveRefreshToken(id, refreshToken, scope)
+        } catch (error) {
+            await this.reportError('Error saving the rotated refresh token of an integration', { integrationId: id, service, error })
+        }
     }
 
     private isRevoked (error: unknown): boolean {
