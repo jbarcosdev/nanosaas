@@ -22,7 +22,7 @@ export class ChangeMemberRoleUseCase extends BaseUseCase<Params, Output> {
         const { organizationId, userId } = params
         const role = params.payload?.role
 
-        await requirePermission(this.repository, organizationId, params.actor?.userId, Permission.OWNERSHIP_MANAGE)
+        if (!params.scope?.trusted) await requirePermission(this.repository, organizationId, params.actor?.userId, Permission.OWNERSHIP_MANAGE)
 
         if (!userId || (role !== OrgRole.ADMIN && role !== OrgRole.MEMBER)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.MISSING_FIELDS })
         if (!await this.repository.setRole(organizationId!, userId, role)) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })

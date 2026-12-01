@@ -140,6 +140,10 @@ export interface MemberView {
     joinedAt?: Date
 }
 
+export enum MembershipSource {
+    INVITATION = 'invitation',
+}
+
 export enum OrganizationEventType {
     CREATED = 'organization.created',
     DELETED = 'organization.deleted',

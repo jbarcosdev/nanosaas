@@ -11,7 +11,7 @@ import { ErrorMessage, HttpStatus } from '@common/error'
 export interface Params extends BaseUseCaseParams {
     organizationId?: string
     userId?: string
-    payload?: { role?: OrgRole, roles?: string[] }
+    payload?: { role?: OrgRole, roles?: string[], source?: string }
 }
 
 export interface Output {
@@ -46,7 +46,7 @@ export class AddOrganizationMemberUseCase extends BaseUseCase<Params, Output> {
         if (!organization) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
         if (organization.personal) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.PERSONAL_ORGANIZATION })
 
-        const added = await this.repository.addMember(organizationId, userId, role, productRoles)
+        const added = await this.repository.addMember(organizationId, userId, role, productRoles, trusted ? params.payload?.source : undefined)
         if (added) await this.events.publish({ type: OrganizationEventType.MEMBER_ADDED, payload: { organizationId, userId } })
 
         return { added }

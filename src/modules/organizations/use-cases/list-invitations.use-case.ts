@@ -16,7 +16,7 @@ export class ListInvitationsUseCase extends BaseUseCase<Params, Output> {
     }
 
     async execute (params: Params): Promise<Output> {
-        await requirePermission(this.repository, params.organizationId, params.actor?.userId, Permission.MEMBERS_MANAGE)
+        if (!params.scope?.trusted) await requirePermission(this.repository, params.organizationId, params.actor?.userId, Permission.MEMBERS_MANAGE)
 
         return await this.repository.listInvitations(params.organizationId!)
     }

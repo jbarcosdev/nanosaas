@@ -23,6 +23,8 @@ import { GetManagedOrganizationUseCase, Params as MGParams, Output as MGOutput }
 import { ListManagedOrganizationsUseCase, Params as MLParams, Output as MLOutput } from './use-cases/list-managed-organizations.use-case'
 import { UpdateManagedOrganizationUseCase, Params as MUParams, Output as MUOutput } from './use-cases/update-managed-organization.use-case'
 import { DeleteManagedOrganizationUseCase, Params as MDParams, Output as MDOutput } from './use-cases/delete-managed-organization.use-case'
+import { AcceptPendingInvitationsUseCase, Params as PIParams, Output as PIOutput } from './use-cases/accept-pending-invitations.use-case'
+import { FindOrganizationByDomainUseCase, Params as FDParams, Output as FDOutput } from './use-cases/find-organization-by-domain.use-case'
 
 export async function createOrganization (props: CParams = {} as CParams): Promise<COutput> {
     const useCase = new CreateOrganizationUseCase()
@@ -146,5 +148,15 @@ export async function updateManagedOrganization (props: MUParams): Promise<MUOut
 
 export async function deleteManagedOrganization (props: MDParams): Promise<MDOutput> {
     const useCase = new DeleteManagedOrganizationUseCase()
+    return useCase.execute(props)
+}
+
+export async function acceptPendingInvitations (props: PIParams): Promise<PIOutput> {
+    const useCase = new AcceptPendingInvitationsUseCase()
+    return useCase.execute(props)
+}
+
+export async function findOrganizationByDomain (props: FDParams): Promise<FDOutput> {
+    const useCase = new FindOrganizationByDomainUseCase()
     return useCase.execute(props)
 }

@@ -138,7 +138,7 @@ export class OrganizationRepository {
         return await this.memberships.count({ where: { organizationId: this.memberships.parseId(organizationId) }, scope: scope() })
     }
 
-    async createInvitation (organizationId: string, email: string, role: OrgRole, createdBy: string, roles?: string[]): Promise<{ invitation: InvitationProps, token: string }> {
+    async createInvitation (organizationId: string, email: string, role: OrgRole, createdBy?: string, roles?: string[]): Promise<{ invitation: InvitationProps, token: string }> {
         const token = createInvitationToken()
         const payload: InvitationProps = {
             organizationId: this.invitations.parseId(organizationId),
@@ -146,7 +146,7 @@ export class OrganizationRepository {
             role,
             roles,
             tokenHash: hashInvitationToken(token),
-            createdBy: this.invitations.parseId(createdBy),
+            ...(createdBy ? { createdBy: this.invitations.parseId(createdBy) } : {}),
             expiresAt: new Date(Date.now() + organizationConfig.invitationDays * DAY_MS),
             acceptedAt: null,
         }
@@ -173,6 +173,10 @@ export class OrganizationRepository {
 
     async findOpenInvitation (token: string): Promise<InvitationProps | null> {
         return await this.invitations.findOne({ where: { tokenHash: hashInvitationToken(token), acceptedAt: null, expiresAt: { $gt: new Date() } } as any, scope: scope() })
+    }
+
+    async findOpenInvitationsByEmail (email: string): Promise<InvitationProps[]> {
+        return await this.invitations.findAll({ where: { email, acceptedAt: null, expiresAt: { $gt: new Date() } } as any, options: { sortBy: { createdAt: 1 } }, scope: scope() })
     }
 
     async markAccepted (invitationId: string | ObjectId | undefined): Promise<void> {

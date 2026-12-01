@@ -2,7 +2,7 @@ import { profileOf } from '@modules/users/helpers/profile'
 import { toOrganizationView } from '../helpers/organization-view'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { eventBus } from '@common/events'
-import { OrganizationEventType, OrganizationView } from '../entities'
+import { MembershipSource, OrganizationEventType, OrganizationView } from '../entities'
 import { OrganizationRepository } from '../repositories'
 import { ErrorMessage, HttpStatus } from '@common/error'
 
@@ -31,7 +31,7 @@ export class AcceptInvitationUseCase extends BaseUseCase<Params, Output> {
 
         const organizationId = String(invitation.organizationId)
 
-        await this.repository.addMember(organizationId, actor.userId, invitation.role!, invitation.roles)
+        await this.repository.addMember(organizationId, actor.userId, invitation.role!, invitation.roles, MembershipSource.INVITATION)
         await this.repository.markAccepted(invitation._id)
         await this.events.publish({ type: OrganizationEventType.MEMBER_ADDED, payload: { organizationId, userId: actor.userId } })
 

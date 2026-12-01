@@ -14,6 +14,7 @@ export interface Params extends BaseUseCaseParams {
     payload?: { email?: string, role?: OrgRole, roles?: string[] }
     acceptUrl?: (token: string) => string
     sendEmail?: boolean
+    createdBy?: string
 }
 
 export interface Output {
@@ -30,28 +31,30 @@ export class CreateInvitationUseCase extends BaseUseCase<Params, Output> {
         const { organizationId, acceptUrl, sendEmail } = params
         const role = params.payload?.role ?? OrgRole.MEMBER
         const productRoles = await getRoleSource().toProductRoles(organizationId, params.payload?.roles)
-        const inviter = await requirePermission(this.repository, organizationId, params.actor?.userId, Permission.MEMBERS_MANAGE)
+        const trusted = params.scope?.trusted === true
+        const inviter = trusted ? undefined : await requirePermission(this.repository, organizationId, params.actor?.userId, Permission.MEMBERS_MANAGE)
 
-        const target = await this.repository.findById(String(inviter.organizationId))
+        const target = await this.repository.findById(String(inviter?.organizationId ?? organizationId))
+        if (trusted && !target) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
         if (target?.personal) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.PERSONAL_ORGANIZATION })
 
         const email = typeof params.payload?.email === 'string' ? params.payload.email.trim().toLowerCase() : ''
         if (!email.includes('@') || (role !== OrgRole.ADMIN && role !== OrgRole.MEMBER)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.MISSING_FIELDS })
-        if (role === OrgRole.ADMIN && !inviter.permissions.has(Permission.OWNERSHIP_MANAGE)) this.throwError403()
-        await assertCanGrant(inviter, productRoles)
+        if (inviter && role === OrgRole.ADMIN && !inviter.permissions.has(Permission.OWNERSHIP_MANAGE)) this.throwError403()
+        if (inviter) await assertCanGrant(inviter, productRoles)
 
-        const { invitation, token } = await this.repository.createInvitation(organizationId!, email, role, params.actor!.userId!, productRoles)
+        const { invitation, token } = await this.repository.createInvitation(organizationId!, email, role, params.createdBy ?? params.actor?.userId, productRoles)
         const { tokenHash, ...view } = invitation
 
         if (sendEmail && acceptUrl) {
             const organization = await this.repository.findById(organizationId!)
-            const profile = await profileOf(params.actor)
+            const profile = params.actor ? await profileOf(params.actor) : undefined
 
             await getEmailProvider().send({
                 to: email,
                 template: EmailTemplate.ORGANIZATION_INVITATION,
-                language: profile.preferences?.language?.isoCode,
-                data: { organizationName: organization?.name, inviterName: [profile.firstName, profile.lastName].filter(Boolean).join(' '), role, url: acceptUrl(token) },
+                language: profile?.preferences?.language?.isoCode,
+                data: { organizationName: organization?.name, inviterName: [profile?.firstName, profile?.lastName].filter(Boolean).join(' '), role, url: acceptUrl(token) },
             })
         }
 
