@@ -39,4 +39,5 @@ const shares = await listShares({ actor, repository: documents, recordId })
 - `sharedWith` is protected: nobody writes it in a payload, only `shareRecord` and `unshareRecord` do, and only for who manages the record.
 - A record that the person cannot see answers 404; one they can see but not manage answers 403 on `shareRecord`. A person can always take themselves out of a record with `unshareRecord`.
 - `sharingIndexes(collection)` is the index that the lookup uses; add it to the indexes of your app.
+- If your records have the old shape `{ userId, permission }`, run `migrateLegacyShares(db, ['documents'])` once. It rewrites them as `{ type: 'user', id, permission }` and can be repeated.
 - Not included yet: sharing with everybody who is signed in, or with anybody who has a link.

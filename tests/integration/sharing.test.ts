@@ -5,7 +5,7 @@ import { MongoRepository, OrgRole, Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { addGroupMember, createGroup, removeGroupMember } from '@modules/groups'
 import { addOrganizationMember, createOrganization, membershipCache, removeMember } from '@modules/organizations'
-import { listShares, shareRecord, unshareRecord, withViewer } from '@modules/sharing'
+import { listShares, migrateLegacyShares, shareRecord, unshareRecord, withViewer } from '@modules/sharing'
 import { fakeMongo } from '../support/fake-mongo-client'
 
 jest.mock('@common/db', () => jest.requireActual('@common/db'))
@@ -176,5 +176,15 @@ describe('sharing a record', () => {
 
         expect(await privates.findOne({ where: { _id: privates.parseId(String(secret._id)) }, scope: await withViewer(Scope.canView(bob.actor), bob.actor) })).toBeNull()
         expect(await read(bob, String(created._id))).toBeNull()
+    })
+
+    it('migrates the old shape of sharedWith with one update that can be repeated', async () => {
+        const updateMany = jest.fn(async () => ({ modifiedCount: 2 }))
+        const db = { collection: jest.fn(() => ({ updateMany })) } as any
+
+        expect(await migrateLegacyShares(db, ['documents', 'chats'])).toBe(4)
+
+        expect(db.collection).toHaveBeenCalledWith('documents')
+        expect(updateMany).toHaveBeenCalledWith({ 'sharedWith.userId': { $exists: true } }, [{ $set: { sharedWith: expect.objectContaining({ $map: expect.anything() }) } }])
     })
 })

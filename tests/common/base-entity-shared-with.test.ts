@@ -17,28 +17,22 @@ describe('BaseEntity sharedWith', () => {
         expect(entity.toJSON().sharedWith).toEqual(entity.sharedWith)
     })
 
-    it('reads the old shape with a userId as a share with that person', () => {
-        const entity = new BaseEntity({ sharedWith: [{ userId: OTHER, permission: SharePermission.WRITE }] })
-
-        expect(entity.sharedWith).toEqual([{ type: ShareType.USER, id: new ObjectId(OTHER), permission: SharePermission.WRITE }])
-    })
-
     it('has no sharedWith when nobody is listed', () => {
         expect(new BaseEntity({}).sharedWith).toBeUndefined()
         expect(new BaseEntity({ sharedWith: [] }).toJSON().sharedWith).toBeUndefined()
     })
 
     it('rejects an unknown permission and an invalid user id', () => {
-        expect(() => new BaseEntity({ sharedWith: [{ userId: OTHER, permission: 'owner' as any }] })).toThrow('Invalid permission')
+        expect(() => new BaseEntity({ sharedWith: [{ type: ShareType.USER, id: OTHER, permission: 'owner' as any }] })).toThrow('Invalid permission')
         expect(() => new BaseEntity({ sharedWith: [{ type: 'team' as any, id: OTHER, permission: SharePermission.READ }] })).toThrow('Invalid type')
-        expect(() => new BaseEntity({ sharedWith: [{ userId: 'nope', permission: SharePermission.READ }] })).toThrow()
+        expect(() => new BaseEntity({ sharedWith: [{ type: ShareType.USER, id: 'nope', permission: SharePermission.READ }] })).toThrow()
     })
 
     it('keeps one entry per user with the highest permission', () => {
         const entity = new BaseEntity({ sharedWith: [
-            { userId: OTHER, permission: SharePermission.MANAGE },
-            { userId: OTHER, permission: SharePermission.READ },
-            { userId: USER, permission: SharePermission.READ },
+            { type: ShareType.USER, id: OTHER, permission: SharePermission.MANAGE },
+            { type: ShareType.USER, id: OTHER, permission: SharePermission.READ },
+            { type: ShareType.USER, id: USER, permission: SharePermission.READ },
         ] })
 
         expect(entity.sharedWith).toEqual([

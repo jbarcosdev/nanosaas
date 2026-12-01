@@ -17,9 +17,8 @@ export const SHARE_PERMISSIONS: SharePermission[] = Object.values(SharePermissio
 export const SHARE_TYPES: ShareType[] = Object.values(ShareType)
 
 export interface ShareProps {
-    type?: ShareType
-    id?: string | ObjectId
-    userId?: string | ObjectId
+    type: ShareType
+    id: string | ObjectId
     permission: SharePermission
 }
 
@@ -46,13 +45,11 @@ export const createShares = (props?: ShareProps[]): Share[] | undefined => {
 
     const byGrantee = new Map<string, Share>()
     for (const item of props) {
-        const type = item.type ?? ShareType.USER
-        const raw = item.id ?? item.userId
         if (!SHARE_PERMISSIONS.includes(item.permission)) throw new Error(`Share: Invalid permission: ${item.permission}`)
-        if (!SHARE_TYPES.includes(type)) throw new Error(`Share: Invalid type: ${type}`)
-        if (!raw) throw new Error('Share: id is required')
+        if (!SHARE_TYPES.includes(item.type)) throw new Error(`Share: Invalid type: ${item.type}`)
+        if (!item.id) throw new Error('Share: id is required')
 
-        const share: Share = { type, id: toId(raw), permission: item.permission }
+        const share: Share = { type: item.type, id: toId(item.id), permission: item.permission }
         const current = byGrantee.get(keyOf(share))
         if (!current || satisfies(share.permission, current.permission)) byGrantee.set(keyOf(share), share)
     }
@@ -65,11 +62,10 @@ export const permissionOn = (record: { ownerId?: unknown, sharedWith?: ShareProp
 
     let best: SharePermission | undefined
     for (const share of record.sharedWith ?? []) {
-        const type = share.type ?? ShareType.USER
-        const id = String(share.id ?? share.userId)
-        const applies = (type === ShareType.USER && id === viewer.userId)
-            || (type === ShareType.GROUP && viewer.groupIds.includes(id))
-            || (type === ShareType.ORGANIZATION && viewer.organizationIds.includes(id))
+        const id = String(share.id)
+        const applies = (share.type === ShareType.USER && id === viewer.userId)
+            || (share.type === ShareType.GROUP && viewer.groupIds.includes(id))
+            || (share.type === ShareType.ORGANIZATION && viewer.organizationIds.includes(id))
 
         if (applies && (best === undefined || satisfies(share.permission, best))) best = share.permission
     }
