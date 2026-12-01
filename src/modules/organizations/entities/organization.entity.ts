@@ -117,6 +117,18 @@ export interface OrganizationView {
     domains?: string[]
 }
 
+export interface OrganizationRecord {
+    _id: string
+    name?: string
+    avatarUrl?: string
+    personal?: boolean
+    source?: string
+    externalId?: string
+    domains?: string[]
+    createdAt?: Date
+    createdBy?: string
+}
+
 export interface MemberView {
     userId: string
     role: OrgRole

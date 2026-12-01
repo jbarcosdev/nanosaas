@@ -18,6 +18,11 @@ import { EnsurePersonalOrganizationUseCase, Params as BParams, Output as BOutput
 import { AssignMemberRolesUseCase, Params as ZParams, Output as ZOutput } from './use-cases/assign-member-roles.use-case'
 import { AddOrganizationMemberUseCase, Params as XParams, Output as XOutput } from './use-cases/add-organization-member.use-case'
 import { RemoveUserMembershipsUseCase, Params as TParams, Output as TOutput } from './use-cases/remove-user-memberships.use-case'
+import { CreateManagedOrganizationUseCase, Params as MCParams, Output as MCOutput } from './use-cases/create-managed-organization.use-case'
+import { GetManagedOrganizationUseCase, Params as MGParams, Output as MGOutput } from './use-cases/get-managed-organization.use-case'
+import { ListManagedOrganizationsUseCase, Params as MLParams, Output as MLOutput } from './use-cases/list-managed-organizations.use-case'
+import { UpdateManagedOrganizationUseCase, Params as MUParams, Output as MUOutput } from './use-cases/update-managed-organization.use-case'
+import { DeleteManagedOrganizationUseCase, Params as MDParams, Output as MDOutput } from './use-cases/delete-managed-organization.use-case'
 
 export async function createOrganization (props: CParams = {} as CParams): Promise<COutput> {
     const useCase = new CreateOrganizationUseCase()
@@ -116,5 +121,30 @@ export async function setOrganizationAvatar (props: SAParams = {} as SAParams): 
 
 export async function removeOrganizationAvatar (props: RAParams = {} as RAParams): Promise<RAOutput> {
     const useCase = new RemoveOrganizationAvatarUseCase()
+    return useCase.execute(props)
+}
+
+export async function createManagedOrganization (props: MCParams): Promise<MCOutput> {
+    const useCase = new CreateManagedOrganizationUseCase()
+    return useCase.execute(props)
+}
+
+export async function getManagedOrganization (props: MGParams): Promise<MGOutput> {
+    const useCase = new GetManagedOrganizationUseCase()
+    return useCase.execute(props)
+}
+
+export async function listManagedOrganizations (props: MLParams): Promise<MLOutput> {
+    const useCase = new ListManagedOrganizationsUseCase()
+    return useCase.execute(props)
+}
+
+export async function updateManagedOrganization (props: MUParams): Promise<MUOutput> {
+    const useCase = new UpdateManagedOrganizationUseCase()
+    return useCase.execute(props)
+}
+
+export async function deleteManagedOrganization (props: MDParams): Promise<MDOutput> {
+    const useCase = new DeleteManagedOrganizationUseCase()
     return useCase.execute(props)
 }

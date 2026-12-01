@@ -6,6 +6,8 @@ The organization has an `avatarUrl` (an https URL of up to 2048 characters) that
 
 An organization can carry where it comes from: `source` (a text that your app defines), `externalId` (the id of the customer in the system that created it, unique among organizations) and `domains` (email domains, lowercase, each one in a single organization). `OrganizationView` returns them, a membership has its own `source` (how the person joined), and nobody can write them through `createOrganization` or `updateOrganization`.
 
+Organizations without an owner: `createManagedOrganization({ scope, payload: { name, source, externalId, domains }, createdBy })`, `getManagedOrganization`, `listManagedOrganizations`, `updateManagedOrganization` and `deleteManagedOrganization` run only from a trusted `scope` and need no user. They are for an app whose users are not the ones who set up the organizations (the people of each customer sign in and are added with `addOrganizationMember`). The organization starts with no members, and its `source` blocks the rename and the deletion by its own people (409). `deleteManagedOrganization` publishes `OrganizationEventType.DELETED` and removes members and invitations; groups go with `registerGroupSubscribers`.
+
 Base roles: `OrgRole.OWNER`, `ADMIN`, `MEMBER`, plus the roles of the product that a member can carry (`assignMemberRoles`). See [roles and permissions](permissions.md).
 
 | Action | Permission |

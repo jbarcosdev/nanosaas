@@ -25,6 +25,7 @@ export class DeleteOrganizationUseCase extends BaseUseCase<Params, Output> {
         const membership = await requirePermission(this.repository, params.organizationId, params.actor?.userId, Permission.ORGANIZATION_DELETE)
         const organizationId = String(membership.organizationId)
         const organization = await this.repository.findById(organizationId)
+        if (organization?.source) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.ORGANIZATION_MANAGED })
         if (organization?.personal) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.PERSONAL_ORGANIZATION })
 
         if (await this.repository.countMembers(organizationId) > 1) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.ORGANIZATION_HAS_MEMBERS })
