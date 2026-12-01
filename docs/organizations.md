@@ -4,6 +4,8 @@
 
 The organization has an `avatarUrl` (an https URL of up to 2048 characters) that comes back in `OrganizationView` from `createOrganization`, `listOrganizations`, `getOrganization` and `updateOrganization`. `setOrganizationAvatar({ organizationId, payload: { avatarUrl }, actor })` and `removeOrganizationAvatar({ organizationId, actor })` need `organization.update`, and `updateOrganization` ignores `avatarUrl`. An address that is not https answers 400 `INVALID_AVATAR_URL`.
 
+An organization can carry where it comes from: `source` (a text that your app defines), `externalId` (the id of the customer in the system that created it, unique among organizations) and `domains` (email domains, lowercase, each one in a single organization). `OrganizationView` returns them, a membership has its own `source` (how the person joined), and nobody can write them through `createOrganization` or `updateOrganization`.
+
 Base roles: `OrgRole.OWNER`, `ADMIN`, `MEMBER`, plus the roles of the product that a member can carry (`assignMemberRoles`). See [roles and permissions](permissions.md).
 
 | Action | Permission |

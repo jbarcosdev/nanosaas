@@ -24,7 +24,7 @@ export class UpdateOrganizationUseCase extends BaseUseCase<Params, Output> {
 
     async execute (params: Params): Promise<Output> {
         const membership = await requirePermission(this.repository, params.organizationId, params.actor?.userId, Permission.ORGANIZATION_UPDATE)
-        const writable = omitPaths(params.payload ?? {}, ['_id', '__v', 'ownerId', 'organizationId', 'avatarUrl', 'personal', 'properties', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'deletedAt', 'deletedBy', ...organizationExtensions.protectedPaths()])
+        const writable = omitPaths(params.payload ?? {}, ['_id', '__v', 'ownerId', 'organizationId', 'avatarUrl', 'personal', 'source', 'externalId', 'domains', 'properties', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'deletedAt', 'deletedBy', ...organizationExtensions.protectedPaths()])
         const name = 'name' in writable ? cleanName(writable.name, organizationConfig.maxNameLength) : undefined
         const { set, unset } = toPatch(Organization.fromJSON({ ...writable, ...(name ? { name } : {}) }).toJSON())
 

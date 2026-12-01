@@ -29,7 +29,7 @@ export class CreateOrganizationUseCase extends BaseUseCase<Params, Output> {
         if (!userId) this.throwError401()
 
         const name = cleanName(params.payload?.name, organizationConfig.maxNameLength)
-        const writable = omitPaths(params.payload ?? {}, ['_id', 'ownerId', 'personal', 'properties', 'createdAt', 'createdBy', ...organizationExtensions.protectedPaths()])
+        const writable = omitPaths(params.payload ?? {}, ['_id', 'ownerId', 'personal', 'source', 'externalId', 'domains', 'properties', 'createdAt', 'createdBy', ...organizationExtensions.protectedPaths()])
         const organization = await this.repository.create({ ...writable, name, personal: params.personal === true ? true : undefined }, userId)
         const organizationId = String(organization._id)
 

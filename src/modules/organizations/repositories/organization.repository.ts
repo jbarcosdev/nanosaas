@@ -13,8 +13,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const scope = (): Scope => Scope.system('organizations: access is decided by the membership of the user')
 
 export class OrganizationRepository {
-    public readonly organizations = new MongoRepository<OrganizationProps>({ collection: Collection.ORGANIZATIONS, protectedFields: ['personal', 'properties', ...organizationExtensions.protectedPaths()] })
-    public readonly memberships = new MongoRepository<MembershipProps>({ collection: Collection.MEMBERSHIPS, protectedFields: ['role', 'roles', 'properties', ...membershipExtensions.protectedPaths()] })
+    public readonly organizations = new MongoRepository<OrganizationProps>({ collection: Collection.ORGANIZATIONS, protectedFields: ['personal', 'source', 'externalId', 'domains', 'properties', ...organizationExtensions.protectedPaths()] })
+    public readonly memberships = new MongoRepository<MembershipProps>({ collection: Collection.MEMBERSHIPS, protectedFields: ['role', 'roles', 'source', 'properties', ...membershipExtensions.protectedPaths()] })
     public readonly invitations = new MongoRepository<InvitationProps>({ collection: Collection.INVITATIONS })
 
     constructor (private readonly users = new UserRepository()) {}
@@ -26,6 +26,25 @@ export class OrganizationRepository {
         await this.addMember(created._id, userId, OrgRole.OWNER)
 
         return { ...organization.toJSON(), _id: created._id } as OrganizationProps
+    }
+
+    async createWithoutOwner (payload: OrganizationProps, createdBy?: string): Promise<OrganizationProps> {
+        const organization = Organization.fromJSON({ ...payload, ...(createdBy ? { createdBy: this.organizations.parseId(createdBy) } : {}) })
+        const created = await this.organizations.createOne({ payload: organization.toJSON(), scope: scope() })
+
+        return { ...organization.toJSON(), _id: created._id } as OrganizationProps
+    }
+
+    async findByExternalId (externalId: string): Promise<OrganizationProps | null> {
+        return await this.organizations.findOne({ where: { externalId }, scope: scope() })
+    }
+
+    async findByDomain (domain: string): Promise<OrganizationProps | null> {
+        return await this.organizations.findOne({ where: { domains: domain } as any, scope: scope() })
+    }
+
+    async listAll (): Promise<OrganizationProps[]> {
+        return await this.organizations.findAll({ where: {}, options: { sortBy: { createdAt: 1 } }, scope: scope() })
     }
 
     async findPersonal (userId: string): Promise<OrganizationProps | null> {
@@ -69,14 +88,14 @@ export class OrganizationRepository {
         return memberships.map(item => {
             const user = users.find(candidate => String(candidate._id) === String(item.userId))
 
-            return { userId: String(item.userId), role: item.role as OrgRole, roles: item.roles ?? [], email: user?.email, firstName: user?.firstName, lastName: user?.lastName, joinedAt: item.createdAt as Date | undefined }
+            return { userId: String(item.userId), role: item.role as OrgRole, roles: item.roles ?? [], source: item.source, email: user?.email, firstName: user?.firstName, lastName: user?.lastName, joinedAt: item.createdAt as Date | undefined }
         })
     }
 
-    async addMember (organizationId: string | ObjectId | undefined, userId: string, role: OrgRole, roles?: string[]): Promise<boolean> {
+    async addMember (organizationId: string | ObjectId | undefined, userId: string, role: OrgRole, roles?: string[], source?: string): Promise<boolean> {
         if (await this.findMembership(String(organizationId), userId)) return false
 
-        await this.memberships.createOne({ payload: Membership.fromJSON({ organizationId: this.memberships.parseId(String(organizationId)), userId: this.memberships.parseId(userId), role, roles }).toJSON(), scope: scope() })
+        await this.memberships.createOne({ payload: Membership.fromJSON({ organizationId: this.memberships.parseId(String(organizationId)), userId: this.memberships.parseId(userId), role, roles, source }).toJSON(), scope: scope() })
         await getMembershipStore().invalidateUser(userId)
 
         return true
@@ -178,5 +197,12 @@ export class OrganizationRepository {
 export const ORGANIZATION_INDEXES: IndexSpec[] = [
     { collection: Collection.MEMBERSHIPS, indexes: [{ key: { organizationId: 1, userId: 1 }, unique: true }, { key: { userId: 1 } }] },
     { collection: Collection.INVITATIONS, indexes: [{ key: { tokenHash: 1 }, unique: true }, { key: { organizationId: 1 } }, { key: { expiresAt: 1 }, expireAfterSeconds: 60 * 60 * 24 * 30 }] },
-    { collection: Collection.ORGANIZATIONS, indexes: [{ key: { ownerId: 1 }, unique: true, partialFilterExpression: { personal: true } }] },
+    {
+        collection: Collection.ORGANIZATIONS,
+        indexes: [
+            { key: { ownerId: 1 }, unique: true, partialFilterExpression: { personal: true } },
+            { key: { externalId: 1 }, unique: true, partialFilterExpression: { externalId: { $type: 'string' } } },
+            { key: { domains: 1 }, unique: true, partialFilterExpression: { domains: { $type: 'string' } } },
+        ],
+    },
 ]

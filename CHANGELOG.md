@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- Origin of an organization: `source` (a text that your app defines, such as the panel or an API), `externalId` (the id of the customer in the system that created it, unique) and `domains` (the email domains that belong to it, each one to a single organization), plus `source` in the membership and in `MemberView` (how the person joined). The people of an organization cannot write them, only a trusted flow can, and `cleanDomains` and `domainOfEmail` are in the helpers. `ORGANIZATION_INDEXES` has the unique indexes of `externalId` and `domains`, which `ensureIndexes` creates.
+
 ## 0.6.1
 
 - The social login keeps the situation (timezone and locale) of the request that starts it and uses it when the callback of the provider arrives, which carries none. A user created by the callback gets the language, timezone, country and currency of their browser, instead of only the default language. A situation that the callback does bring wins.

@@ -42,6 +42,8 @@ function matchesValue (actual: any, wanted: any): boolean {
         })
     }
 
+    if (Array.isArray(actual) && !Array.isArray(wanted) && wanted !== null) return actual.some(item => String(comparable(item)) === String(comparable(wanted)))
+
     return wanted === null ? actual == null : String(comparable(actual)) === String(comparable(wanted))
 }
 
