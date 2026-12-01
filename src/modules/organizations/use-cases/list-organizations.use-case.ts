@@ -1,5 +1,6 @@
 import { toOrganizationView } from '../helpers/organization-view'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
+import { getPersonalOrganization } from '@common/config'
 import { OrganizationView } from '../entities'
 import { OrganizationRepository } from '../repositories'
 import { EnsurePersonalOrganizationUseCase } from './ensure-personal-organization.use-case'
@@ -22,7 +23,7 @@ export class ListOrganizationsUseCase extends BaseUseCase<Params, Output> {
 
         let organizations = await this.repository.listForUser(userId)
 
-        if (!organizations.some(organization => organization.personal)) {
+        if (getPersonalOrganization() && !organizations.some(organization => organization.personal)) {
             await this.ensurePersonal.execute(params)
             organizations = await this.repository.listForUser(userId)
         }

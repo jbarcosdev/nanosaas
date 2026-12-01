@@ -1,7 +1,8 @@
+import { configure, resetConfig } from '@common/config'
 import { Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { Actor } from '@common/base/actor'
-import { OrganizationEventType, addOrganizationMember, createManagedOrganization, createOrganization, deleteManagedOrganization, deleteOrganization, getManagedOrganization, listManagedOrganizations, listOrganizationMembers, updateManagedOrganization, updateOrganization } from '@modules/organizations'
+import { OrganizationEventType, addOrganizationMember, createManagedOrganization, createOrganization, deleteManagedOrganization, deleteOrganization, getManagedOrganization, listManagedOrganizations, listOrganizations, listOrganizationMembers, updateManagedOrganization, updateOrganization } from '@modules/organizations'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
 
@@ -83,6 +84,21 @@ describe('organizations without an owner', () => {
 
         await expect(updateOrganization({ actor: admin, organizationId: organization._id, payload: { name: 'Mine' } })).rejects.toMatchObject({ statusCode: 409 })
         await expect(deleteOrganization({ actor: admin, organizationId: organization._id })).rejects.toMatchObject({ statusCode: 403 })
+    })
+
+    it('lists only the organizations of a person when the users have no personal one', async () => {
+        const organization = await createManagedOrganization({ scope: trusted, payload: { name: 'Conauto' } })
+        const ana = await makeUser('ana@conauto.com.ec')
+        await addOrganizationMember({ scope: trusted, organizationId: organization._id, userId: ana.userId })
+        configure({ personalOrganization: false })
+
+        try {
+            expect((await listOrganizations({ actor: ana })).map(item => item.name)).toEqual(['Conauto'])
+        } finally {
+            resetConfig()
+        }
+
+        expect((await listOrganizations({ actor: ana })).map(item => item.name).sort()).toEqual(['ana', 'Conauto'].sort())
     })
 
     const listOrganizationMembersOf = async (organizationId: string) => listOrganizationMembers({ scope: trusted, organizationId })
