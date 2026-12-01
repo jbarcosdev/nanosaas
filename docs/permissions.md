@@ -47,7 +47,7 @@ Nobody can hand out a permission they do not have. `assignMemberRoles({ organiza
 
 ## Checking
 
-- Data access: `Scope.allow(actor, Permission.BILLING_READ)` gives the scope of the active organization when the user has every permission, 403 when not, 400 when there is no active organization. The use cases of the core already do it (billing, integrations, activities).
+- Data access: `Scope.allow(actor, Permission.BILLING_READ)` gives the scope of the active organization when the user has every permission, 403 when not, 400 when there is no active organization. The use cases of the core already do it (billing, activities).
 - Your own code: `actor.can('agents.observe')`.
 - HTTP: `can: ['agents.observe']` in the route (see [HTTP](http.md)). `listOrganizations` and `getOrganization` answer the `roles` and the effective `permissions` of the user, so a UI can hide what the user cannot use.
 - Operating on yourself (your account, your password) uses `Scope.self`, which does not depend on any organization or role.

@@ -11,7 +11,7 @@ Every user has a personal organization (created on `register`, or the first time
 Every repository method takes a `Scope`:
 
 - `Scope.canView(user)`, `Scope.canEdit(user)`: any member of the active organization, for data that every member can use.
-- `Scope.allow(user, ...permissions)`: the user must have every permission in the active organization. This is the one to use for anything with a rule (billing, integrations, your own resources). See [roles and permissions](permissions.md).
+- `Scope.allow(user, ...permissions)`: the user must have every permission in the active organization. This is the one to use for anything with a rule (billing, your own resources). See [roles and permissions](permissions.md).
 - `Scope.canManage(user)`: owner or admin by base role (kept for simple apps).
 - `Scope.self(user)`: the user acting on their own account, whatever organization is active.
 - `Scope.asAdmin(user)`: trusted, for the whole tenant. A platform operator (`UserRole.ADMIN`) or the actor of a delegated token. `Scope.asAdmin(user, { organizationId })` is the same but only sees and writes that organization.
