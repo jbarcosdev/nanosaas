@@ -9,5 +9,6 @@ export interface IntegrationEventPayload {
     ownerId: string
     organizationId?: string
     service: string
+    appId?: string
     credentialsChanged?: boolean
 }

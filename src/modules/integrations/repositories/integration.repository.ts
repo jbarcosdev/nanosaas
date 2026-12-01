@@ -4,7 +4,7 @@ import { integrationExtensions } from '../helpers/integration-extensions'
 import { CredentialStatus, DeletedReason, Integration, IntegrationProps } from '../entities'
 import { Collection } from '@common/db/collection'
 
-const VIEW_FIELDS = { _id: 1, ownerId: 1, service: 1, handle: 1, externalAccountId: 1, 'credentials.type': 1, 'credentials.status': 1, createdAt: 1 }
+const VIEW_FIELDS = { _id: 1, ownerId: 1, service: 1, appId: 1, handle: 1, externalAccountId: 1, 'credentials.type': 1, 'credentials.status': 1, createdAt: 1 }
 
 export class IntegrationRepository {
     public readonly _ = new MongoRepository<IntegrationProps>({
@@ -26,24 +26,24 @@ export class IntegrationRepository {
         return await this._.findOne({ scope, where: { _id: this._.parseId(id) } })
     }
 
-    public async findByHandle (handle: string, scope: Scope, service?: string): Promise<IntegrationProps | null> {
-        return await this._.findOne({ scope, where: { handle, ...(service && { service }) } })
+    public async findByHandle (handle: string, scope: Scope, service?: string, appId?: string): Promise<IntegrationProps | null> {
+        return await this._.findOne({ scope, where: { handle, ...(service && { service, appId: appId ?? null }) } as any })
     }
 
     public async findViewById (id: string, scope: Scope): Promise<IntegrationProps | null> {
         return await this._.findOne({ scope, where: { _id: this._.parseId(id) }, select: VIEW_FIELDS as any })
     }
 
-    public async findByExternalAccountId (service: string, externalAccountId: string, scope: Scope): Promise<IntegrationProps | null> {
-        return await this._.findOne({ scope, where: { service, externalAccountId } })
+    public async findByExternalAccountId (service: string, externalAccountId: string, scope: Scope, appId?: string): Promise<IntegrationProps | null> {
+        return await this._.findOne({ scope, where: { service, appId: appId ?? null, externalAccountId } as any })
     }
 
     public async findDeletedByHandle (handle: string, scope: Scope): Promise<IntegrationProps | null> {
         return await this._.findOne({ scope, where: { deletedHandle: handle }, options: { includeDeleted: true } })
     }
 
-    public async findDeletedByExternalAccountId (service: string, externalAccountId: string, scope: Scope): Promise<IntegrationProps | null> {
-        return await this._.findOne({ scope, where: { service, deletedExternalAccountId: externalAccountId }, options: { includeDeleted: true } })
+    public async findDeletedByExternalAccountId (service: string, externalAccountId: string, scope: Scope, appId?: string): Promise<IntegrationProps | null> {
+        return await this._.findOne({ scope, where: { service, appId: appId ?? null, deletedExternalAccountId: externalAccountId } as any, options: { includeDeleted: true } })
     }
 
     public async findByProps (where: Record<string, unknown>, options: QueryOptions, scope: Scope): Promise<{ items: IntegrationProps[], hasMore: boolean }> {
@@ -86,9 +86,9 @@ export class IntegrationRepository {
 export const INTEGRATION_INDEXES: IndexSpec[] = [{
     collection: Collection.INTEGRATIONS,
     indexes: [
-        { key: { ownerId: 1, service: 1 } },
+        { key: { ownerId: 1, service: 1, appId: 1 } },
         { key: { organizationId: 1, service: 1 }, sparse: true },
-        { key: { service: 1, externalAccountId: 1 }, unique: true, partialFilterExpression: { externalAccountId: { $type: 'string' } } },
+        { key: { service: 1, appId: 1, externalAccountId: 1 }, unique: true, partialFilterExpression: { externalAccountId: { $type: 'string' } } },
         { key: { deletedHandle: 1 }, sparse: true },
     ],
 }]

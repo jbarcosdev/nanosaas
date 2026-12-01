@@ -12,6 +12,7 @@ export interface Params extends BaseUseCaseParams {
     options?: QueryOptions
     kind?: string
     service?: string
+    appId?: string
 }
 
 export interface Output {
@@ -25,7 +26,7 @@ export class ListIntegrationsUseCase extends BaseUseCase<Params, Output> {
     }
 
     async execute (params: Params): Promise<Output> {
-        const { kind, service, actor } = params
+        const { kind, service, appId, actor } = params
         const { page = 1, limit = 10 } = params.options ?? {}
 
         if (service && !await integrationServices.resolve(service)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_ENUM_VALUE })
@@ -33,6 +34,7 @@ export class ListIntegrationsUseCase extends BaseUseCase<Params, Output> {
         const filters = {
             ...(kind && { service: { $in: await integrationServices.servicesByKind(kind) } }),
             ...(service && { service }),
+            ...(appId && { appId }),
         }
 
         if (params.scope) return this.integrationRepository.findByProps(filters, { page, limit }, params.scope)

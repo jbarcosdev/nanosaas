@@ -38,7 +38,7 @@ export class CreateIntegrationUseCase extends BaseUseCase<Params, Output> {
         const created = await this.integrationRepository.create(Integration.fromJSON(integration), scope)
         const id = String(created._id)
 
-        const payload: IntegrationEventPayload = { integrationId: id, ownerId: actor.userId!, organizationId: actor.activeOrganizationId, service: created.service! }
+        const payload: IntegrationEventPayload = { integrationId: id, ownerId: actor.userId!, organizationId: actor.activeOrganizationId, service: created.service!, appId: created.appId }
         const { errors, requiredErrors } = await this.events.publish({ type: IntegrationEventType.CREATED, payload })
 
         for (const error of errors) await this.reportError('Error handling the creation of an integration', { integrationId: id, service: created.service, error })

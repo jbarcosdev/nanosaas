@@ -36,6 +36,7 @@ export interface IntegrationExtensionValues {}
 
 export interface IntegrationProps extends BaseEntityProps, IntegrationExtensionProps {
     service?: string
+    appId?: string
     externalAccountId?: string
     handle?: string
     deletedHandle?: string
@@ -47,6 +48,8 @@ export interface IntegrationProps extends BaseEntityProps, IntegrationExtensionP
 export interface Integration extends IntegrationExtensionValues {}
 
 export class Integration extends BaseEntity {
+    public appId?: string
+
     constructor (
         props: IntegrationProps,
         public service?: string,
@@ -72,6 +75,7 @@ export class Integration extends BaseEntity {
             json.credentials,
             json.properties ? { ...json.properties } : undefined,
         )
+        integration.appId = BaseEntity.toText(json.appId)
         applyExtensions(integration, json, integrationExtensions)
 
         return integration
@@ -82,6 +86,7 @@ export class Integration extends BaseEntity {
             ...extensionsToJSON(this, integrationExtensions),
             ...super.toJSON(),
             service: this.service,
+            appId: this.appId,
             externalAccountId: this.externalAccountId,
             handle: this.handle,
             deletedHandle: this.deletedHandle,

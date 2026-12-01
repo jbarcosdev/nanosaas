@@ -14,6 +14,7 @@ const INVALID_GRANT = 'invalid_grant'
 export interface Params extends BaseUseCaseParams {
     id?: string
     service?: string
+    appId?: string
 }
 
 export interface Output {
@@ -62,7 +63,7 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
     }
 
     private async locate (params: Params): Promise<{ scope: Scope, integration: IntegrationProps | null }> {
-        const { id, service, actor } = params
+        const { id, service, appId, actor } = params
 
         if (id) {
             const scope = await resolveAccess(this.integrationRepository, { id, actor, scope: params.scope }, Permission.INTEGRATIONS_MANAGE)
@@ -75,7 +76,7 @@ export class GetAccessTokenUseCase extends BaseUseCase<Params, Output> {
         if (!actor?.userId) this.throwError401()
 
         const scope = params.scope ?? Scope.canEdit(actor)
-        const { items } = await this.integrationRepository.findByProps({ service, ownerId: this.integrationRepository._.parseId(actor.userId) }, { page: 1, limit: 1 }, scope)
+        const { items } = await this.integrationRepository.findByProps({ service, appId: appId ?? null, ownerId: this.integrationRepository._.parseId(actor.userId) }, { page: 1, limit: 1 }, scope)
 
         return { scope, integration: items[0]?._id ? await this.integrationRepository.findById(String(items[0]._id), scope) : null }
     }
