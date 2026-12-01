@@ -46,6 +46,18 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
         return this.options.clientSecret ?? this.defaultClientSecret()
     }
 
+    protected scopeParameter (): string {
+        return 'scope'
+    }
+
+    protected tokensOfCode (data: Record<string, any>): TokenResponse {
+        return data
+    }
+
+    protected scopesOf (token: TokenResponse): string[] {
+        return token.scope?.split(/[\s,]+/).filter(Boolean) ?? []
+    }
+
     supports (service: string): boolean {
         return Boolean(this.services[service])
     }
@@ -57,7 +69,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
             client_id: this.clientId(),
             redirect_uri: redirectUri,
             response_type: 'code',
-            scope: this.services[service].scopes.join(' '),
+            [this.scopeParameter()]: this.services[service].scopes.join(' '),
             state,
             code_challenge: codeChallenge,
             code_challenge_method: 'S256',
@@ -69,7 +81,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
     }
 
     async exchangeCode (params: CodeExchangeParams): Promise<OAuthResult> {
-        const { data } = await http<TokenResponse>(this.tokenEndpoint, {
+        const { data: answer } = await http<Record<string, any>>(this.tokenEndpoint, {
             method: RequestMethod.POST,
             form: {
                 client_id: this.clientId(),
@@ -81,6 +93,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
             },
         })
 
+        const data = this.tokensOfCode(answer ?? {})
         const claims = (data.id_token ? jwt.decode(data.id_token) : null) as Record<string, any> | null
         const { accountId, handle, name, email, emailVerified, picture } = this.profileOf(claims ?? {})
 
@@ -94,7 +107,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
             accessToken: data.access_token ?? '',
             refreshToken: data.refresh_token,
             expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000) : undefined,
-            scopes: data.scope?.split(' ') ?? [],
+            scopes: this.scopesOf(data),
         }
     }
 
@@ -113,7 +126,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
             accessToken: data.access_token ?? '',
             refreshToken: data.refresh_token,
             expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000) : undefined,
-            scopes: data.scope?.split(' ') ?? [],
+            scopes: this.scopesOf(data),
         }
     }
 

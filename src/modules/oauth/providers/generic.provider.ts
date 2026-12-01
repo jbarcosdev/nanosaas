@@ -1,7 +1,7 @@
 import { http } from '@common/helpers/http'
 import { OAuthResult } from '../entities'
 import { CodeExchangeParams } from './oauth-provider'
-import { OAuth2Provider, ServiceScopes } from './oauth2.provider'
+import { OAuth2Provider, ServiceScopes, TokenResponse } from './oauth2.provider'
 
 export interface GenericClaims {
     accountId?: string
@@ -22,6 +22,8 @@ export interface GenericOAuthProviderOptions {
     authorizationParams?: Record<string, string>
     userInfoEndpoint?: string
     claims?: GenericClaims
+    scopeParameter?: string
+    codeTokenPath?: string
 }
 
 const text = (value: unknown): string | undefined => value === undefined || value === null || value === '' ? undefined : String(value)
@@ -50,6 +52,17 @@ export class GenericOAuthProvider extends OAuth2Provider {
 
     protected extraAuthorizationParams (): Record<string, string> {
         return { ...this.settings.authorizationParams }
+    }
+
+    protected scopeParameter (): string {
+        return this.settings.scopeParameter ?? super.scopeParameter()
+    }
+
+    protected tokensOfCode (data: Record<string, any>): TokenResponse {
+        const path = this.settings.codeTokenPath
+        if (!path) return super.tokensOfCode(data)
+
+        return path.split('.').reduce<any>((node, key) => node?.[key], data) ?? {}
     }
 
     protected profileOf (claims: Record<string, any>) {
