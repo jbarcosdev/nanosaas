@@ -1,7 +1,8 @@
+import { ObjectId } from 'mongodb'
 import { Actor } from '@common/base/actor'
 import { Scope } from '@common/db'
 import { eventBus } from '@common/events'
-import { createOrganization, listOrganizations, removeOrganizationAvatar, setOrganizationAvatar, updateOrganization } from '@modules/organizations'
+import { createManagedOrganization, createOrganization, getManagedOrganization, listOrganizations, removeOrganizationAvatar, setOrganizationAvatar, updateOrganization } from '@modules/organizations'
 import { getUserById, removeUserAvatar, setUserAvatar, updateUser } from '@modules/users'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
@@ -97,6 +98,26 @@ describe('avatar of an organization', () => {
 
         await expect(setOrganizationAvatar({ organizationId: organization._id, payload: { avatarUrl: PHOTO }, actor: stranger.actor })).rejects.toMatchObject({ statusCode: 404 })
         await expect(setOrganizationAvatar({ organizationId: organization._id, payload: { avatarUrl: 'http://cdn.example.com/a.webp' }, actor: owner.actor })).rejects.toMatchObject({ statusCode: 400 })
+    })
+
+    it('is set and removed by a trusted flow for an organization that has no members', async () => {
+        const trusted = Scope.system('test: a trusted flow')
+        const organization = await createManagedOrganization({ scope: trusted, payload: { name: 'Mesa', source: 'panel' } })
+
+        expect((await setOrganizationAvatar({ organizationId: organization._id, payload: { avatarUrl: PHOTO }, scope: trusted })).avatarUrl).toBe(PHOTO)
+        expect((await getManagedOrganization({ scope: trusted, organizationId: organization._id })).avatarUrl).toBe(PHOTO)
+        await expect(setOrganizationAvatar({ organizationId: organization._id, payload: { avatarUrl: 'http://cdn.example.com/a.webp' }, scope: trusted })).rejects.toMatchObject({ statusCode: 400 })
+
+        expect((await removeOrganizationAvatar({ organizationId: organization._id, scope: trusted })).avatarUrl).toBeUndefined()
+        await expect(setOrganizationAvatar({ organizationId: String(new ObjectId()), payload: { avatarUrl: PHOTO }, scope: trusted })).rejects.toMatchObject({ statusCode: 404 })
+    })
+
+    it('is not set or removed without a person or a trusted scope', async () => {
+        const trusted = Scope.system('test: a trusted flow')
+        const organization = await createManagedOrganization({ scope: trusted, payload: { name: 'Mesa', source: 'panel' } })
+
+        await expect(setOrganizationAvatar({ organizationId: organization._id, payload: { avatarUrl: PHOTO } })).rejects.toMatchObject({ statusCode: 401 })
+        await expect(removeOrganizationAvatar({ organizationId: organization._id })).rejects.toMatchObject({ statusCode: 401 })
     })
 
     it('cannot be written through the generic update of the organization', async () => {

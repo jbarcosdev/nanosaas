@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- `setOrganizationAvatar` and `removeOrganizationAvatar` also run from a trusted `scope`, with no person involved, as `removeMember` and the invitations already do. An organization that an app sets up for its customers has no members, so nobody had the permission to give it a logo. From a trusted flow they answer the `OrganizationRecord`, and the url is validated as before (https only). Called by a person they behave as always.
+
 ## 0.10.0
 
 - Providers that differ from the usual OAuth 2 can be described with data: `GenericOAuthProvider` takes `scopeParameter` (the query parameter that carries the scopes, `scope` by default) and `codeTokenPath` (the dotted path in the answer of the code exchange where the tokens live, the root by default). Slack, which asks for `user_scope` and answers the user token inside `authed_user`, is the first case. `OAuth2Provider` has the matching protected hooks, `scopeParameter`, `tokensOfCode` and `scopesOf`, for a provider that needs more than data. With none of them set nothing changes.
