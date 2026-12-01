@@ -32,7 +32,7 @@ export interface OAuthProviderAdapter {
 }
 
 export interface OAuthProviderSource {
-    find (provider: string): Promise<OAuthProviderAdapter | undefined>
+    find (provider: string, appId?: string): Promise<OAuthProviderAdapter | undefined>
 }
 
 export class OAuthProviderRegistry {
@@ -51,7 +51,9 @@ export class OAuthProviderRegistry {
         return this.adapters.get(provider)
     }
 
-    async find (provider: string): Promise<OAuthProviderAdapter | undefined> {
+    async find (provider: string, appId?: string): Promise<OAuthProviderAdapter | undefined> {
+        if (appId) return await this.source?.find(provider, appId)
+
         return this.adapters.get(provider) ?? await this.source?.find(provider)
     }
 

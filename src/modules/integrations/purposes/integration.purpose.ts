@@ -42,13 +42,13 @@ export class IntegrationPurposeHandler implements OAuthPurposeHandler {
     ) {}
 
     async prepare (request: AuthorizationRequest): Promise<PreparedAuthorization> {
-        const { actor, service } = request
+        const { actor, service, appId } = request
         const definition = await integrationServices.resolve(service)
         if (!definition) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service } })
 
         const scope = await scopeForService(service, actor, Permission.INTEGRATIONS_MANAGE)
         const mine = ownershipOf(definition) === IntegrationOwnership.USER ? { ownerId: this.integrationRepository._.parseId(actor?.userId) } : {}
-        const { items } = await this.integrationRepository.findByProps({ service: { $in: await integrationServices.siblings(service) }, ...mine }, { page: 1, limit: 1 }, scope)
+        const { items } = await this.integrationRepository.findByProps({ service: { $in: await integrationServices.siblings(service) }, appId: appId ?? null, ...mine } as any, { page: 1, limit: 1 }, scope)
 
         await this.options.onPrepare?.(request)
 
@@ -57,18 +57,19 @@ export class IntegrationPurposeHandler implements OAuthPurposeHandler {
 
     async complete (input: CompletedAuthorization): Promise<string> {
         const { result, state, actor } = input
-        const service = state.service
+        const { service, appId } = state
         const definition = await integrationServices.resolve(service)
         const isEmail = definition?.kind === IntegrationKind.EMAIL
         const base = this.baseUrl(state.returnPath, actor?.profile?.preferences?.language?.isoCode)
 
         const detectScope = Scope.system('detect an account already linked to another user')
-        const existing = await this.integrationRepository.findByExternalAccountId(service, result.accountId, detectScope) ?? await this.integrationRepository.findByHandle(result.handle, detectScope, service)
+        const existing = await this.integrationRepository.findByExternalAccountId(service, result.accountId, detectScope, appId) ?? await this.integrationRepository.findByHandle(result.handle, detectScope, service, appId)
         const foreign = existing && (String(existing.organizationId) !== actor!.activeOrganizationId || (ownershipOf(definition) === IntegrationOwnership.USER && String(existing.ownerId) !== actor!.userId))
         if (foreign) return this.resultUrl(base, ResultPage.ERROR, service, isEmail ? LinkError.EMAIL_ALREADY_LINKED : LinkError.ACCOUNT_ALREADY_LINKED)
 
         const integration: IntegrationProps = {
             service,
+            ...(appId ? { appId } : {}),
             externalAccountId: result.accountId,
             handle: result.handle,
             credentials: { type: CredentialType.OAUTH2, status: CredentialStatus.VALID, refreshToken: result.refreshToken!, scopes: result.scopes, lastRefreshedAt: new Date() },

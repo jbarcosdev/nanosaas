@@ -59,6 +59,7 @@ export interface OAuthState {
     provider: string
     purpose: string
     service: string
+    appId?: string
     userId?: string
     organizationId?: string
     returnPath?: string
@@ -70,6 +71,7 @@ export interface OAuthState {
 
 export interface AuthorizationRequest {
     service: string
+    appId?: string
     returnPath?: string
     forceConsent?: boolean
     actor?: ActorLike

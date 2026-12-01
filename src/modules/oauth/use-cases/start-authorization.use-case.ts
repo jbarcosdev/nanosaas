@@ -6,7 +6,7 @@ import { ErrorMessage, HttpStatus } from '@common/error'
 
 export interface Params extends BaseUseCaseParams {
     provider?: string
-    payload?: { purpose?: string, service?: string, returnPath?: string, forceConsent?: boolean }
+    payload?: { purpose?: string, service?: string, appId?: string, returnPath?: string, forceConsent?: boolean }
 }
 
 export interface Output {
@@ -26,9 +26,9 @@ export class StartAuthorizationUseCase extends BaseUseCase<Params, Output> {
 
     async execute (params: Params): Promise<Output> {
         const { provider, actor, requestContext } = params
-        const { purpose, service, returnPath, forceConsent } = params.payload ?? {}
+        const { purpose, service, appId, returnPath, forceConsent } = params.payload ?? {}
 
-        const adapter = typeof provider === 'string' ? await this.providers.find(provider) : undefined
+        const adapter = typeof provider === 'string' ? await this.providers.find(provider, appId) : undefined
         if (!adapter) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_PROVIDER })
         if (typeof service !== 'string' || !adapter.supports(service)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.SERVICE_NOT_AVAILABLE, errorDetails: { service, provider } })
 
@@ -37,11 +37,11 @@ export class StartAuthorizationUseCase extends BaseUseCase<Params, Output> {
         if (returnPath !== undefined && !RETURN_PATH.test(returnPath)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_RETURN_PATH })
         if (handler.requiresUser && !actor?.userId) this.throwHttpError({ statusCode: HttpStatus.UNAUTHORIZED, errorMessage: ErrorMessage.NOT_AUTHORIZED })
 
-        const prepared = await handler.prepare({ service, returnPath, forceConsent, actor, requestContext })
+        const prepared = await handler.prepare({ service, appId, returnPath, forceConsent, actor, requestContext })
 
         const codeVerifier = createCodeVerifier()
         const redirectUri = callbackUri(adapter.provider)
-        const state = await this.authorizationState.create({ provider: adapter.provider, purpose: handler.purpose, service, userId: actor?.userId, organizationId: actor?.activeOrganizationId, returnPath, redirectUri, codeVerifier, ...(requestContext?.situation && Object.keys(requestContext.situation).length ? { situation: requestContext.situation } : {}) })
+        const state = await this.authorizationState.create({ provider: adapter.provider, purpose: handler.purpose, service, ...(appId ? { appId } : {}), userId: actor?.userId, organizationId: actor?.activeOrganizationId, returnPath, redirectUri, codeVerifier, ...(requestContext?.situation && Object.keys(requestContext.situation).length ? { situation: requestContext.situation } : {}) })
 
         const authorizationUrl = adapter.authorizationUrl({
             service,

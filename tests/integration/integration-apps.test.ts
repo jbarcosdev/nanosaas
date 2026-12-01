@@ -3,6 +3,7 @@ import { Actor } from '@common/base/actor'
 import { OrgRole } from '@common/db'
 import { eventBus } from '@common/events'
 import { createIntegration, integrationServices, IntegrationOwnership, listIntegrations, updateIntegration } from '@modules/integrations'
+import { IntegrationPurposeHandler } from '@modules/integrations/purposes/integration.purpose'
 import { GetAccessTokenUseCase } from '@modules/integrations/use-cases/get-access-token.use-case'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
@@ -58,5 +59,23 @@ describe('the app of an integration', () => {
 
         const [item] = (await listIntegrations({ actor: ana, service: 'slack', appId: 'conauto' })).items
         expect(item).toMatchObject({ appId: 'conauto', handle: 'ana@conauto.com' })
+    })
+
+    it('connects the same account through two apps and reconnects it through the same app', async () => {
+        const ana = userIn()
+        const handler = new IntegrationPurposeHandler({ appUrl: 'https://app' })
+        const finish = (appId: string, refreshToken: string) => handler.complete({
+            actor: ana,
+            result: { accountId: 'u-1', handle: 'ana@mesa.com', accessToken: 'a', refreshToken, scopes: [] },
+            state: { provider: 'slack', purpose: 'integration', service: 'slack', appId, redirectUri: 'x', codeVerifier: 'v', expiresAt: Date.now() + 1000 },
+        })
+
+        expect(await finish('conauto', 'r-1')).toContain('/success')
+        expect(await finish('ecuaquimica', 'r-2')).toContain('/success')
+        expect(await finish('conauto', 'r-3')).toContain('/success')
+
+        const { items } = await listIntegrations({ actor: ana, service: 'slack' })
+
+        expect(items.map(item => item.appId).sort()).toEqual(['conauto', 'ecuaquimica'])
     })
 })

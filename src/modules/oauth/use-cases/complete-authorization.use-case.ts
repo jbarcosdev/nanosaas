@@ -33,11 +33,14 @@ export class CompleteAuthorizationUseCase extends BaseUseCase<Params, string> {
     async execute (params: Params): Promise<string> {
         const { provider, code, state, error } = params
 
-        const adapter = typeof provider === 'string' ? await this.providers.find(provider) : undefined
-        if (!adapter) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
+        if (typeof provider !== 'string') this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
 
-        const oauthState = await this.authorizationState.consume(state, adapter.provider)
+        const oauthState = await this.authorizationState.consume(state, provider)
+        if (!oauthState && !await this.providers.find(provider)) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
         if (!oauthState) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_TOKEN })
+
+        const adapter = await this.providers.find(provider, oauthState.appId)
+        if (!adapter) this.throwHttpError({ statusCode: HttpStatus.NOT_FOUND, errorMessage: ErrorMessage.RESOURCE_NOT_FOUND })
 
         const requestContext = params.requestContext?.situation?.timezone || !oauthState.situation ? params.requestContext : RequestContext.fromJSON({ situation: oauthState.situation })
 
