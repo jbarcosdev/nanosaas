@@ -5,11 +5,14 @@ import { ErrorMessage, HttpError, HttpStatus, reportError } from '../error'
 import { getMongoDBClient } from './mongo-db.client'
 import { collectionName } from './collection'
 import { EncryptedFields } from './encrypted-fields'
+import { accessFilter, SharePermission } from '../base/share'
 import { Scope, ScopeKind } from './scope'
 
 const DEFAULT_LIMIT = 10
 
 const PROTECTED_FIELDS = ['__v', 'ownerId', 'organizationId', 'sharedWith', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'deletedAt', 'deletedBy', 'archivedAt', 'archivedBy']
+
+const SHARE_NEEDED: Partial<Record<ScopeKind, SharePermission>> = { [ScopeKind.VIEW]: SharePermission.READ, [ScopeKind.EDIT]: SharePermission.WRITE, [ScopeKind.MANAGE]: SharePermission.MANAGE }
 
 const IMMUTABLE_FIELDS = ['_id', '__v', 'createdAt', 'createdBy']
 
@@ -32,13 +35,14 @@ export class MongoRepository<T> {
     private readonly ownerField: string
     private readonly tenantField = 'organizationId'
     private readonly tenant: boolean
+    private readonly sharing: boolean
     private readonly protectedFields: string[]
     private readonly encryption: EncryptedFields
 
     private readonly report = (error: Error) => reportError(error, { source: 'mongo', collection: this.collection })
 
-    constructor (props: { database?: string | (() => string); collection: string; envvar?: string; scoped?: boolean; tenant?: boolean; ownerField?: string; protectedFields?: string[]; encrypted?: string[] }) {
-        const { database = getDatabaseName, collection, envvar, scoped = false, tenant = false, ownerField = 'ownerId', protectedFields = [], encrypted = [] } = props || {}
+    constructor (props: { database?: string | (() => string); collection: string; envvar?: string; scoped?: boolean; tenant?: boolean; sharing?: boolean; ownerField?: string; protectedFields?: string[]; encrypted?: string[] }) {
+        const { database = getDatabaseName, collection, envvar, scoped = false, tenant = false, sharing = false, ownerField = 'ownerId', protectedFields = [], encrypted = [] } = props || {}
         if (!collection) throw new Error('[Mongo Repository] Collection name is required')
 
         this.envvar = envvar
@@ -47,6 +51,7 @@ export class MongoRepository<T> {
         this.scoped = scoped
         this.ownerField = ownerField
         this.tenant = tenant
+        this.sharing = sharing
         this.protectedFields = [...PROTECTED_FIELDS, ...protectedFields]
         this.encryption = new EncryptedFields(collection, encrypted)
     }
@@ -86,11 +91,17 @@ export class MongoRepository<T> {
 
         if (scope.trusted) return this.tenant && scope.organizationId ? { $and: [filter, { [this.tenantField]: this.parseId(scope.organizationId) }] } : filter
 
-        if (!this.tenant) return { $and: [filter, { [this.ownerField]: this.actorId(scope) }] }
+        if (!this.tenant) return { $and: [filter, this.ownerOrShared(scope)] }
 
         if (!scope.organizationId) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.ORGANIZATION_REQUIRED, errorDetails: { collection: this.collection } })
 
         return { $and: [filter, { [this.tenantField]: this.parseId(scope.organizationId) }] }
+    }
+
+    private ownerOrShared (scope: Scope): Record<string, unknown> {
+        const need = SHARE_NEEDED[scope.kind]
+
+        return this.sharing && scope.viewer && need ? accessFilter(scope.viewer, need, this.ownerField) : { [this.ownerField]: this.actorId(scope) }
     }
 
     private stampCreate (payload: Record<string, unknown>, scope?: Scope): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { Viewer } from '../base/share'
 import { HttpError } from '../error'
 import { ALL_ROLES, MANAGER_ROLES, OrgRole } from './org-role'
 import { ErrorMessage, HttpStatus } from '@common/error'
@@ -26,10 +27,15 @@ export class Scope {
         readonly userId?: string,
         readonly reason?: string,
         readonly organizationId?: string,
+        readonly viewer?: Viewer,
     ) {}
 
     get trusted (): boolean {
         return this.kind === ScopeKind.ADMIN || this.kind === ScopeKind.SYSTEM
+    }
+
+    withViewer (viewer: Viewer): Scope {
+        return this.trusted ? this : new Scope(this.kind, this.userId, this.reason, this.organizationId, viewer)
     }
 
     static canView (user?: ScopeUser): Scope {

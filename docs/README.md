@@ -6,6 +6,7 @@
 - [Users and authentication](users-and-authentication.md)
 - [Organizations](organizations.md)
 - [Groups](groups.md)
+- [Sharing](sharing.md)
 - [Actor and request context](actor-and-context.md)
 - [Roles and permissions](permissions.md)
 - [Tenants](tenants.md)

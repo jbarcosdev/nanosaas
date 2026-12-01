@@ -75,6 +75,12 @@ export class GroupRepository {
         return await this.groups.findAll({ where: { _id: { $in: memberships.map(item => item.groupId) } } as any, options: { sortBy: { name: 1 } }, scope: scope() })
     }
 
+    async listGroupIdsOfUser (userId: string): Promise<string[]> {
+        const memberships = await this.members.findAll({ where: { userId: this.members.parseId(userId) } as any, scope: scope() })
+
+        return memberships.map(item => String(item.groupId))
+    }
+
     async removeUserFromOrganization (organizationId: string, userId: string): Promise<void> {
         await this.members.deleteMany({ where: { organizationId: this.members.parseId(organizationId), userId: this.members.parseId(userId) } as any, scope: scope() })
     }

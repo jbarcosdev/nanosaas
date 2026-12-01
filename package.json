@@ -50,6 +50,10 @@
             "types": "./dist/modules/organizations/index.d.ts",
             "default": "./dist/modules/organizations/index.js"
         },
+        "./sharing": {
+            "types": "./dist/modules/sharing/index.d.ts",
+            "default": "./dist/modules/sharing/index.js"
+        },
         "./groups": {
             "types": "./dist/modules/groups/index.d.ts",
             "default": "./dist/modules/groups/index.js"
