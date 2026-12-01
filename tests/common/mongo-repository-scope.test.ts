@@ -115,6 +115,61 @@ describe('MongoRepository scope', () => {
         expect(findOne.mock.calls[0][0].$and[1]).toEqual({ _id: new ObjectId(USER) })
     })
 
+    describe('with an organization context', () => {
+        const ORG = new ObjectId().toString()
+        const inOrganization = (repo = contextRepo()) => ({ ...user(), activeOrganizationId: ORG, activeOrganizationRole: 'member' as any, repo })
+        const contextRepo = (organizationContext: boolean | { unassigned?: boolean } = true) => new MongoRepository<any>({ database: 'app', collection: 'chats', scoped: true, organizationContext })
+
+        it('keeps the owner condition and adds the organization or none, only when the actor has an active organization', async () => {
+            await contextRepo().findOne({ where: {}, scope: Scope.canView(inOrganization()) })
+
+            expect(findOne.mock.calls[0][0]).toEqual({
+                $and: [
+                    { $and: [{ deletedAt: null, archivedAt: null }, { ownerId: new ObjectId(USER) }] },
+                    { $or: [{ organizationId: new ObjectId(ORG) }, { organizationId: null }] },
+                ],
+            })
+
+            findOne.mockClear()
+            await contextRepo().findOne({ where: {}, scope: Scope.canView(user()) })
+
+            expect(findOne.mock.calls[0][0]).toEqual({ $and: [{ deletedAt: null, archivedAt: null }, { ownerId: new ObjectId(USER) }] })
+        })
+
+        it('can leave out the documents that have no organization', async () => {
+            await contextRepo({ unassigned: false }).findOne({ where: {}, scope: Scope.canView(inOrganization()) })
+
+            expect(findOne.mock.calls[0][0].$and[1]).toEqual({ organizationId: new ObjectId(ORG) })
+        })
+
+        it('stamps the active organization when it creates, and not the one the client sends', async () => {
+            await contextRepo().createOne({ payload: { name: 'x', organizationId: new ObjectId(OTHER) }, scope: Scope.canEdit(inOrganization()) })
+
+            expect(insertOne.mock.calls[0][0]).toMatchObject({ name: 'x', ownerId: new ObjectId(USER), organizationId: new ObjectId(ORG) })
+        })
+
+        it('leaves a document without organization when the actor has none', async () => {
+            await contextRepo().createOne({ payload: { name: 'x' }, scope: Scope.canEdit(user()) })
+
+            expect(insertOne.mock.calls[0][0]).not.toHaveProperty('organizationId')
+        })
+
+        it('does not touch a trusted scope without organization, and filters one that has it', async () => {
+            await contextRepo().findOne({ where: { _id: DOC_ID }, scope: Scope.system('test') })
+
+            expect(findOne.mock.calls[0][0]).toEqual({ _id: DOC_ID, deletedAt: null, archivedAt: null })
+
+            findOne.mockClear()
+            await contextRepo().findOne({ where: { _id: DOC_ID }, scope: Scope.asAdmin(user(USER, true), { organizationId: ORG }) })
+
+            expect(findOne.mock.calls[0][0].$and[1]).toEqual({ $or: [{ organizationId: new ObjectId(ORG) }, { organizationId: null }] })
+        })
+
+        it('is not a tenant repository, and cannot be both', () => {
+            expect(() => new MongoRepository<any>({ database: 'app', collection: 'chats', scoped: true, tenant: true, organizationContext: true })).toThrow('either a tenant one')
+        })
+    })
+
     it('fails closed when a scoped repository is used without scope', async () => {
         const repo = scopedRepo()
 

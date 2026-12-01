@@ -35,15 +35,18 @@ export class MongoRepository<T> {
     private readonly ownerField: string
     private readonly tenantField = 'organizationId'
     private readonly tenant: boolean
+    private readonly contextual: boolean
+    private readonly unassigned: boolean
     private readonly sharing: boolean
     private readonly protectedFields: string[]
     private readonly encryption: EncryptedFields
 
     private readonly report = (error: Error) => reportError(error, { source: 'mongo', collection: this.collection })
 
-    constructor (props: { database?: string | (() => string); collection: string; envvar?: string; scoped?: boolean; tenant?: boolean; sharing?: boolean; ownerField?: string; protectedFields?: string[]; encrypted?: string[] }) {
-        const { database = getDatabaseName, collection, envvar, scoped = false, tenant = false, sharing = false, ownerField = 'ownerId', protectedFields = [], encrypted = [] } = props || {}
+    constructor (props: { database?: string | (() => string); collection: string; envvar?: string; scoped?: boolean; tenant?: boolean; organizationContext?: boolean | { unassigned?: boolean }; sharing?: boolean; ownerField?: string; protectedFields?: string[]; encrypted?: string[] }) {
+        const { database = getDatabaseName, collection, envvar, scoped = false, tenant = false, organizationContext = false, sharing = false, ownerField = 'ownerId', protectedFields = [], encrypted = [] } = props || {}
         if (!collection) throw new Error('[Mongo Repository] Collection name is required')
+        if (tenant && organizationContext) throw new Error('[Mongo Repository] A repository is either a tenant one (the organization owns the documents) or has an organization context (a person owns them), not both')
 
         this.envvar = envvar
         this.database = database
@@ -51,6 +54,8 @@ export class MongoRepository<T> {
         this.scoped = scoped
         this.ownerField = ownerField
         this.tenant = tenant
+        this.contextual = Boolean(organizationContext)
+        this.unassigned = typeof organizationContext === 'object' ? organizationContext.unassigned ?? true : true
         this.sharing = sharing
         this.protectedFields = [...PROTECTED_FIELDS, ...protectedFields]
         this.encryption = new EncryptedFields(collection, encrypted)
@@ -89,13 +94,21 @@ export class MongoRepository<T> {
         this.assertScope(scope)
         if (!scope) return filter
 
-        if (scope.trusted) return this.tenant && scope.organizationId ? { $and: [filter, { [this.tenantField]: this.parseId(scope.organizationId) }] } : filter
+        if (scope.trusted) return this.tenant && scope.organizationId ? { $and: [filter, { [this.tenantField]: this.parseId(scope.organizationId) }] } : this.inContext(filter, scope)
 
-        if (!this.tenant) return { $and: [filter, this.ownerOrShared(scope)] }
+        if (!this.tenant) return this.inContext({ $and: [filter, this.ownerOrShared(scope)] }, scope)
 
         if (!scope.organizationId) throw new HttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.ORGANIZATION_REQUIRED, errorDetails: { collection: this.collection } })
 
         return { $and: [filter, { [this.tenantField]: this.parseId(scope.organizationId) }] }
+    }
+
+    private inContext (filter: Record<string, unknown>, scope: Scope): Record<string, unknown> {
+        if (!this.contextual || !scope.organizationId) return filter
+
+        const organization = { [this.tenantField]: this.parseId(scope.organizationId) }
+
+        return { $and: [filter, this.unassigned ? { $or: [organization, { [this.tenantField]: null }] } : organization] }
     }
 
     private ownerOrShared (scope: Scope): Record<string, unknown> {
@@ -112,7 +125,7 @@ export class MongoRepository<T> {
         return {
             ...this.withoutProtected(payload, scope),
             ...(scope.trusted || this.ownerField === '_id' ? {} : { [this.ownerField]: actor }),
-            ...(this.tenant && scope.organizationId ? { [this.tenantField]: this.parseId(scope.organizationId) } : {}),
+            ...((this.tenant || this.contextual) && scope.organizationId ? { [this.tenantField]: this.parseId(scope.organizationId) } : {}),
             createdAt: new Date(),
             ...(actor ? { createdBy: actor } : {}),
         }

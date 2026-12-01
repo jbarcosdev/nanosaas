@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+- `MongoRepository` has a second way to work with organizations, `organizationContext: true | { unassigned?: boolean }`, for the resources that belong to a person but live inside an organization (the chats and automations of someone who is in several companies). Next to the owner condition it asks for `organizationId` to be the active organization of the actor or empty (`unassigned: false` leaves out the empty ones), it adds nothing when the actor has no active organization, and it writes the active organization when it creates, ignoring the one that the client sends. It is a setting of each repository and cannot be mixed with `tenant: true`. Nothing changes for the repositories that do not set it. See [organization as a context](docs/conventions.md#organization-as-a-context).
+
 ## 0.11.0
 
 - `setOrganizationAvatar` and `removeOrganizationAvatar` also run from a trusted `scope`, with no person involved, as `removeMember` and the invitations already do. An organization that an app sets up for its customers has no members, so nobody had the permission to give it a logo. From a trusted flow they answer the `OrganizationRecord`, and the url is validated as before (https only). Called by a person they behave as always.

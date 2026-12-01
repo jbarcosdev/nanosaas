@@ -6,6 +6,17 @@ Every user has a personal organization (created on `register`, or the first time
 
 `ownerId` is who created or owns the document inside the organization; the visibility rule is the organization, not the owner.
 
+## Organization as a context
+
+`tenant: true` is for documents that the organization owns: every member sees them and the owner does not matter. A product whose resources belong to a person, but that works inside one organization at a time (the chats of someone who is in two companies), uses `organizationContext: true` instead, and never both:
+
+- The owner condition stays. A document is only reached by who owns it (or by who it is shared with, with `sharing: true`).
+- When the actor has an active organization (`resolveOrganization`, or the routes with `org`), the repository also asks for `organizationId` to be that organization **or empty**. `organizationContext: { unassigned: false }` leaves out the documents that have no organization.
+- Without an active organization nothing is added and nothing fails, so a person who belongs to none, or an actor that has not chosen one, sees everything of their own.
+- `createOne` and `createMany` write `organizationId` from the active organization and ignore the one the client sends. A trusted scope without organization writes what its payload says, and `Scope.asAdmin(user, { organizationId })` is filtered like a person.
+
+It is a setting of each repository, so collections that must not be split by organization (the users, who can be in several, the memberships, the integrations of a person) stay as they are.
+
 ## Scope
 
 Every repository method takes a `Scope`:
