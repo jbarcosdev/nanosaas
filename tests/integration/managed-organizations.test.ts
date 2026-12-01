@@ -70,11 +70,6 @@ describe('organizations without an owner', () => {
         expect(cleared.domains).toBeUndefined()
         await expect(updateManagedOrganization({ scope: trusted, organizationId: organization._id, payload: {} })).rejects.toMatchObject({ statusCode: 400 })
 
-        const withLogo = await updateManagedOrganization({ scope: trusted, organizationId: organization._id, payload: { avatarUrl: 'https://cdn.example.com/logo.webp' } })
-        expect(withLogo.avatarUrl).toBe('https://cdn.example.com/logo.webp')
-        await expect(updateManagedOrganization({ scope: trusted, organizationId: organization._id, payload: { avatarUrl: 'http://cdn.example.com/logo.webp' } })).rejects.toMatchObject({ statusCode: 400 })
-        expect((await updateManagedOrganization({ scope: trusted, organizationId: organization._id, payload: { avatarUrl: null } })).avatarUrl).toBeUndefined()
-
         await deleteManagedOrganization({ scope: trusted, organizationId: organization._id })
 
         expect(deleted).toHaveBeenCalledTimes(1)

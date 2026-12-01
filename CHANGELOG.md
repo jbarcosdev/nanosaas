@@ -1,9 +1,5 @@
 # Changelog
 
-## 0.11.0
-
-- `updateManagedOrganization` also writes `avatarUrl` (an https address, `null` removes it), so an app that sets up the organizations of its customers from a trusted flow can give each one a logo. Until now only a person with the permission to update the organization could set an avatar, and an organization with no members has nobody who can.
-
 ## 0.10.0
 
 - Providers that differ from the usual OAuth 2 can be described with data: `GenericOAuthProvider` takes `scopeParameter` (the query parameter that carries the scopes, `scope` by default) and `codeTokenPath` (the dotted path in the answer of the code exchange where the tokens live, the root by default). Slack, which asks for `user_scope` and answers the user token inside `authed_user`, is the first case. `OAuth2Provider` has the matching protected hooks, `scopeParameter`, `tokensOfCode` and `scopesOf`, for a provider that needs more than data. With none of them set nothing changes.
