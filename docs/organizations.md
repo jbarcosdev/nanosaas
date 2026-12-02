@@ -2,6 +2,8 @@
 
 `nanosaas/organizations`: `createOrganization`, `listOrganizations`, `getOrganization`, `updateOrganization`, `deleteOrganization`, `ensurePersonalOrganization`, `resolveOrganization`, members (`listOrganizationMembers`, `addOrganizationMember`, `changeMemberRole`, `removeMember`), invitations (`createInvitation`, `listInvitations`, `revokeInvitation`, `lookupInvitation`, `acceptInvitation`), `removeUserMemberships` and the avatar (`setOrganizationAvatar`, `removeOrganizationAvatar`).
 
+`listOrganizationMembers` answers each member with the `email`, `firstName`, `lastName` and `avatarUrl` of the user.
+
 The organization has an `avatarUrl` (an https URL of up to 2048 characters) that comes back in `OrganizationView` from `createOrganization`, `listOrganizations`, `getOrganization` and `updateOrganization`. `setOrganizationAvatar({ organizationId, payload: { avatarUrl }, actor })` and `removeOrganizationAvatar({ organizationId, actor })` need `organization.update`, and `updateOrganization` ignores `avatarUrl`. An address that is not https answers 400 `INVALID_AVATAR_URL`.
 
 An organization can carry where it comes from: `source` (a text that your app defines), `externalId` (the id of the customer in the system that created it, unique among organizations) and `domains` (email domains, lowercase, each one in a single organization). `OrganizationView` returns them, a membership has its own `source` (how the person joined), and nobody can write them through `createOrganization` or `updateOrganization`.

@@ -2,7 +2,7 @@ import { OrgRole, Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { Actor } from '@common/base/actor'
 import { ErrorMessage, HttpStatus } from '@common/error'
-import { acceptInvitation, createInvitation, createOrganization, removeMember } from '@modules/organizations'
+import { acceptInvitation, createInvitation, createOrganization, listOrganizationMembers, removeMember } from '@modules/organizations'
 import { addGroupMember, createGroup, deleteGroup, getGroup, listGroupMembers, listGroups, listGroupsOfUser, registerGroupSubscribers, removeGroupMember, removeUserGroups, updateGroup } from '@modules/groups'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
@@ -57,6 +57,19 @@ describe('groups', () => {
         await join(admin, OrgRole.ADMIN)
         await join(member, OrgRole.MEMBER)
         await join(other, OrgRole.MEMBER)
+    })
+
+    it('lists the members of the organization and of a group with their photo', async () => {
+        const avatarUrl = 'https://cdn.example.com/users/1/avatar/abc.webp'
+        await fakeMongo.collection('users').updateOne({ email: 'member@mail.com' }, { $set: { avatarUrl } })
+        const groupId = String((await createGroup({ actor: owner, organizationId: orgId, payload: { name: 'Finance' } }))._id)
+        await addGroupMember({ actor: owner, organizationId: orgId, groupId, userId: member.userId })
+
+        const members = await listOrganizationMembers({ actor: owner, organizationId: orgId })
+
+        expect(members.find(item => item.userId === member.userId)?.avatarUrl).toBe(avatarUrl)
+        expect(members.find(item => item.userId === other.userId)?.avatarUrl).toBeUndefined()
+        expect((await listGroupMembers({ actor: owner, organizationId: orgId, groupId }))[0].avatarUrl).toBe(avatarUrl)
     })
 
     it('lets owners and admins create, rename and list groups', async () => {

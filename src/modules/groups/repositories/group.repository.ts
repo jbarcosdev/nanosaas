@@ -59,12 +59,12 @@ export class GroupRepository {
 
     async listMembers (organizationId: string, groupId: string): Promise<GroupMemberView[]> {
         const memberships = await this.members.findAll({ where: { organizationId: this.members.parseId(organizationId), groupId: this.members.parseId(groupId) } as any, options: { sortBy: { createdAt: 1 } }, scope: scope() })
-        const users = await this.users._.findAll({ where: { _id: { $in: memberships.map(item => item.userId) } } as any, select: { email: 1, firstName: 1, lastName: 1 }, scope: scope() })
+        const users = await this.users._.findAll({ where: { _id: { $in: memberships.map(item => item.userId) } } as any, select: { email: 1, firstName: 1, lastName: 1, avatarUrl: 1 }, scope: scope() })
 
         return memberships.map(item => {
             const user = users.find(candidate => String(candidate._id) === String(item.userId))
 
-            return { userId: String(item.userId), email: user?.email, firstName: user?.firstName, lastName: user?.lastName, joinedAt: item.createdAt as Date | undefined }
+            return { userId: String(item.userId), email: user?.email, firstName: user?.firstName, lastName: user?.lastName, avatarUrl: user?.avatarUrl, joinedAt: item.createdAt as Date | undefined }
         })
     }
 

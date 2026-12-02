@@ -52,6 +52,7 @@ export interface GroupMemberView {
     email?: string
     firstName?: string
     lastName?: string
+    avatarUrl?: string
     joinedAt?: Date
 }
 

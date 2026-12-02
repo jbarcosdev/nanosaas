@@ -13,6 +13,8 @@ await addGroupMember({ actor, organizationId, groupId: String(group._id), userId
 const groups = await listGroupsOfUser({ actor, organizationId })
 ```
 
+`listGroupMembers` answers each member with the `email`, `firstName`, `lastName` and `avatarUrl` of the user.
+
 The organization comes from `organizationId` or, when it is missing, from the active organization of the `actor`.
 
 | Action | Permission |

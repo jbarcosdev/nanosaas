@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1
+
+- `listOrganizationMembers` and `listGroupMembers` answer the `avatarUrl` of each member, next to the email and the name.
+
 ## 0.14.0
 
 - Verifications (`nanosaas/verifications`): a code or a link that proves a person controls an email, a phone or an account before an action, such as changing a password, deleting an account, verifying a phone or resetting a password from a mobile app. `issueVerification` creates it and answers the secret once, `confirmVerification` checks it and consumes it, and `purgeVerifications` deletes the old records. nanosaas never sends anything: your app delivers the secret by email, SMS, WhatsApp or a call. Purposes are open (`verificationPurposes.register`), each with its own format, lifetime, code length, maximum attempts and issue limit. Only the hash is stored, a record is never deleted when it expires or is used, and `VERIFICATION_INDEXES` has the indexes (add them to `ensureIndexes`). See [verifications](docs/verifications.md).

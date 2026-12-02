@@ -137,6 +137,7 @@ export interface MemberView {
     email?: string
     firstName?: string
     lastName?: string
+    avatarUrl?: string
     joinedAt?: Date
 }
 

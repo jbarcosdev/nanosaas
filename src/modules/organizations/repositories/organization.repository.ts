@@ -83,12 +83,12 @@ export class OrganizationRepository {
 
     async listMembers (organizationId: string): Promise<MemberView[]> {
         const memberships = await this.memberships.findAll({ where: { organizationId: this.memberships.parseId(organizationId) }, options: { sortBy: { createdAt: 1 } }, scope: scope() })
-        const users = await this.users._.findAll({ where: { _id: { $in: memberships.map(item => item.userId) } } as any, select: { email: 1, firstName: 1, lastName: 1 }, scope: scope() })
+        const users = await this.users._.findAll({ where: { _id: { $in: memberships.map(item => item.userId) } } as any, select: { email: 1, firstName: 1, lastName: 1, avatarUrl: 1 }, scope: scope() })
 
         return memberships.map(item => {
             const user = users.find(candidate => String(candidate._id) === String(item.userId))
 
-            return { userId: String(item.userId), role: item.role as OrgRole, roles: item.roles ?? [], source: item.source, email: user?.email, firstName: user?.firstName, lastName: user?.lastName, joinedAt: item.createdAt as Date | undefined }
+            return { userId: String(item.userId), role: item.role as OrgRole, roles: item.roles ?? [], source: item.source, email: user?.email, firstName: user?.firstName, lastName: user?.lastName, avatarUrl: user?.avatarUrl, joinedAt: item.createdAt as Date | undefined }
         })
     }
 
