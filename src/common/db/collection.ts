@@ -16,6 +16,7 @@ export enum Collection {
     REVOKED_TOKENS = 'revoked_tokens',
     SUBSCRIPTIONS = 'subscriptions',
     USERS = 'users',
+    VERIFICATIONS = 'verifications',
 }
 
 const STANDARD_NAMES = new Set<string>(Object.values(Collection))

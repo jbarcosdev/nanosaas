@@ -14,4 +14,5 @@
 - [Billing and plans](billing-and-plans.md)
 - [OAuth and integrations](oauth-and-integrations.md)
 - [Activities](activities.md)
+- [Verifications](verifications.md)
 - [HTTP](http.md)

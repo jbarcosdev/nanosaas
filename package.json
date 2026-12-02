@@ -78,6 +78,10 @@
             "types": "./dist/modules/activities/index.d.ts",
             "default": "./dist/modules/activities/index.js"
         },
+        "./verifications": {
+            "types": "./dist/modules/verifications/index.d.ts",
+            "default": "./dist/modules/verifications/index.js"
+        },
         "./crypto": {
             "types": "./dist/common/crypto/index.d.ts",
             "default": "./dist/common/crypto/index.js"

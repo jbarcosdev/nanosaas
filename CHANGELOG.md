@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0
+
+- Verifications (`nanosaas/verifications`): a code or a link that proves a person controls an email, a phone or an account before an action, such as changing a password, deleting an account, verifying a phone or resetting a password from a mobile app. `issueVerification` creates it and answers the secret once, `confirmVerification` checks it and consumes it, and `purgeVerifications` deletes the old records. nanosaas never sends anything: your app delivers the secret by email, SMS, WhatsApp or a call. Purposes are open (`verificationPurposes.register`), each with its own format, lifetime, code length, maximum attempts and issue limit. Only the hash is stored, a record is never deleted when it expires or is used, and `VERIFICATION_INDEXES` has the indexes (add them to `ensureIndexes`). See [verifications](docs/verifications.md).
+- The `origin` of a user is an open text again in the documentation: `UserOrigin` only names `form`, and a social login stores the identifier of whichever provider you registered.
+
 ## 0.13.0
 
 - The user has an `origin`: how the account was created. `register` stores `UserOrigin.FORM` and a social login that creates the account stores the provider (`google`, `microsoft`, `github` or the name of the provider that you registered). It is set once and never changes, it is not writable through `register` or `updateUser`, and the users that existed before have none. See [origin](docs/users-and-authentication.md#origin).

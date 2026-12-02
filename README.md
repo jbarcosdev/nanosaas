@@ -71,6 +71,7 @@ Import only what you use.
 | `nanosaas/oauth` | OAuth2 PKCE flow, providers and purposes |
 | `nanosaas/integrations` | connected services and their credentials |
 | `nanosaas/activities` | activity tracking |
+| `nanosaas/verifications` | codes and links that confirm an action |
 | `nanosaas/db` | `MongoRepository`, `ensureIndexes` |
 | `nanosaas/http` | `BaseController`, routes, the Lambda handler |
 | `nanosaas/events` | the in process event bus |
@@ -99,6 +100,7 @@ Import only what you use.
 - [Encryption](docs/encryption.md)
 - [Extensions](docs/extensions.md)
 - [Activities](docs/activities.md)
+- [Verifications](docs/verifications.md)
 - [HTTP](docs/http.md)
 
 ## Contributing
