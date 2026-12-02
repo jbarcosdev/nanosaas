@@ -22,7 +22,7 @@ The user has an `avatarUrl` (an https URL of up to 2048 characters). Your app st
 
 ## Origin
 
-The user has an `origin` that says how the account was created: `UserOrigin.FORM` when the person registered with an email and a password, and the provider (`google`, `microsoft`, `github`, or the name of any provider that you register) when the account was created by a social login. It is set once, when the user is created, and it does not change if the person later signs in another way. It is never writable through `register` or `updateUser`, so a client cannot choose it. Accounts created before this field existed have no `origin`.
+The user has an `origin` that says how the account was created: `UserOrigin.FORM` when the person registered with an email and a password, and the identifier of the provider (`google`, `microsoft`, `github`, or any provider that you register, since the set is open) when the account was created by a social login. It is set once, when the user is created, and it does not change if the person later signs in another way. It is never writable through `register` or `updateUser`, so a client cannot choose it. Accounts created before this field existed have no `origin`.
 
 ## Changing a password and removing fields
 
