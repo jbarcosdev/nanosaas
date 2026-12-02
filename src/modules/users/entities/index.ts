@@ -1,5 +1,6 @@
 export * from './user.entity'
 export * from './user-email.value-object'
+export * from './user-origin'
 export * from './user-password.value-object'
 export * from './user-country'
 export * from './user-currency'

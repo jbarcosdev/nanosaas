@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+- The user has an `origin`: how the account was created. `register` stores `UserOrigin.FORM` and a social login that creates the account stores the provider (`google`, `microsoft`, `github` or the name of the provider that you registered). It is set once and never changes, it is not writable through `register` or `updateUser`, and the users that existed before have none. See [origin](docs/users-and-authentication.md#origin).
+
 ## 0.12.0
 
 - `MongoRepository` has a second way to work with organizations, `organizationContext: true | { unassigned?: boolean }`, for the resources that belong to a person but live inside an organization (the chats and automations of someone who is in several companies). Next to the owner condition it asks for `organizationId` to be the active organization of the actor or empty (`unassigned: false` leaves out the empty ones), it adds nothing when the actor has no active organization, and it writes the active organization when it creates, ignoring the one that the client sends. It is a setting of each repository and cannot be mixed with `tenant: true`. Nothing changes for the repositories that do not set it. See [organization as a context](docs/conventions.md#organization-as-a-context).

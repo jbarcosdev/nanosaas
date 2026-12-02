@@ -4,7 +4,7 @@ import { Scope } from '@common/db'
 import { eventBus } from '@common/events'
 import { defaultRateLimitRules, RateLimiter, RateLimitScope, rateLimitKey } from '@common/rate-limit'
 import { EnsurePersonalOrganizationUseCase } from '@modules/organizations/use-cases/ensure-personal-organization.use-case'
-import { UserProps } from '@modules/users/entities'
+import { UserOrigin, UserProps } from '@modules/users/entities'
 import { UserRepository } from '@modules/users/repositories'
 import { withDefaultPreferences } from '@modules/users/helpers/default-preferences'
 import { CreateUserUseCase } from '@modules/users/use-cases/create-user.use-case'
@@ -55,8 +55,8 @@ export class RegisterUseCase extends BaseUseCase<Params, Output> {
         const scope = Scope.system('register: the user does not exist yet')
         if (await this.userRepository.findByEmailWithPassword(email, scope)) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.EMAIL_ALREADY_REGISTERED })
 
-        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', 'disabledAt', ...userExtensions.protectedPaths()])
-        const user = await this.createUser.execute({ payload: { ...allowed, preferences: withDefaultPreferences(allowed.preferences, params.requestContext?.situation) }, scope })
+        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', 'origin', 'disabledAt', ...userExtensions.protectedPaths()])
+        const user = await this.createUser.execute({ payload: { ...allowed, origin: UserOrigin.FORM, preferences: withDefaultPreferences(allowed.preferences, params.requestContext?.situation) }, scope })
 
         if (getPersonalOrganization()) await this.ensurePersonalOrganization.execute({ actor: Actor.fromClaims({ userId: String(user._id) }).withProfile(user) })
 

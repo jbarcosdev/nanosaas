@@ -11,7 +11,7 @@ export class UserRepository {
         collection: Collection.USERS,
         scoped: true,
         ownerField: '_id',
-        protectedFields: ['role', 'properties', 'avatarUrl', 'disabledAt', ...userExtensions.protectedPaths()],
+        protectedFields: ['role', 'properties', 'avatarUrl', 'origin', 'disabledAt', ...userExtensions.protectedPaths()],
     })
 
     public async create (user: User, scope: Scope): Promise<User> {

@@ -95,6 +95,7 @@ export class LoginPurposeHandler implements OAuthPurposeHandler {
             payload: {
                 email: result.email,
                 password: randomBytes(32).toString('base64url'),
+                origin: state.provider,
                 firstName,
                 lastName: rest.join(' ') || undefined,
                 preferences: withDefaultPreferences(undefined, requestContext?.situation),
