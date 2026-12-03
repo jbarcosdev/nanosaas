@@ -8,6 +8,10 @@ import { DisableUserUseCase, Params as XParams, Output as XOutput } from './use-
 import { EnableUserUseCase, Params as EParams, Output as EOutput } from './use-cases/enable-user.use-case'
 import { SetUserAvatarUseCase, Params as SAParams, Output as SAOutput } from './use-cases/set-user-avatar.use-case'
 import { RemoveUserAvatarUseCase, Params as RAParams, Output as RAOutput } from './use-cases/remove-user-avatar.use-case'
+import { SyncExternalUserUseCase, Params as SEParams, Output as SEOutput } from './use-cases/sync-external-user.use-case'
+import { GetUserByExternalIdUseCase, Params as BEParams, Output as BEOutput } from './use-cases/get-user-by-external-id.use-case'
+
+export type { ExternalProfile } from './use-cases/sync-external-user.use-case'
 
 export async function createUser (props: CParams): Promise<COutput> {
     const createUserUseCase = new CreateUserUseCase()
@@ -57,4 +61,14 @@ export async function setUserAvatar (props: SAParams): Promise<SAOutput> {
 export async function removeUserAvatar (props: RAParams): Promise<RAOutput> {
     const removeUserAvatarUseCase = new RemoveUserAvatarUseCase()
     return removeUserAvatarUseCase.execute(props)
+}
+
+export async function syncExternalUser (props: SEParams): Promise<SEOutput> {
+    const syncExternalUserUseCase = new SyncExternalUserUseCase()
+    return syncExternalUserUseCase.execute(props)
+}
+
+export async function getUserByExternalId (props: BEParams): Promise<BEOutput> {
+    const getUserByExternalIdUseCase = new GetUserByExternalIdUseCase()
+    return getUserByExternalIdUseCase.execute(props)
 }

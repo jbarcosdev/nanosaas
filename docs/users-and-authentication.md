@@ -1,6 +1,6 @@
 # Users and authentication
 
-`nanosaas/users`: `createUser`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `disableUser`, `enableUser`, `changePassword`, `setUserAvatar`, `removeUserAvatar`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
+`nanosaas/users`: `createUser`, `syncExternalUser`, `getUserByExternalId`, `updateUser`, `getUserById`, `ListUsersByProps`, `deleteUser`, `disableUser`, `enableUser`, `changePassword`, `setUserAvatar`, `removeUserAvatar`. Email is the identity (no usernames in the core). Roles: `UserRole.USER` and `UserRole.ADMIN` (platform admin); register more with `userRoles.register('agent')`. `role` and `properties` are never writable by a client.
 
 `nanosaas/authentication`:
 
@@ -23,6 +23,29 @@ The user has an `avatarUrl` (an https URL of up to 2048 characters). Your app st
 ## Origin
 
 The user has an `origin` that says how the account was created: `UserOrigin.FORM` when the person registered with an email and a password, and the identifier of the provider (`google`, `microsoft`, `github`, or any provider that you register, since the set is open) when the account was created by a social login. It is set once, when the user is created, and it does not change if the person later signs in another way. It is never writable through `register` or `updateUser`, so a client cannot choose it. Accounts created before this field existed have no `origin`.
+
+## External users
+
+When your users live in another system (a product that embeds yours, a directory), that system is the source of truth and nanosaas keeps a mirror of each person, identified by `externalId`: unique when present, up to 255 characters without `<`, `>` or control characters, and never writable through `register` or `updateUser`.
+
+```typescript
+const { user, created } = await syncExternalUser({
+    externalId: 'cus_8421',
+    payload: { email: 'ana@mesa.app', firstName: 'Ana', preferences: { timezone: { ianaIdentifier: 'America/Guayaquil' } } },
+    placeholderDomain: 'mesa.users.invalid',
+    scope: Scope.system('the product syncs one of its people'),
+})
+
+const session = await startUserSession({ userId: String(user._id), scope: Scope.system('the product opens a session for one of its people') })
+```
+
+- `syncExternalUser` and `startUserSession` act for any person, so call them only after you authenticated the other system, with a trusted `scope` (or a platform admin as `actor`).
+- The fields that arrive replace the stored ones and the missing ones are kept. A new user has no password and cannot log in with one. Its `origin` is `UserOrigin.EXTERNAL`, or the one you pass.
+- The email is still unique, and an external user never takes over another account. Without a `placeholderDomain`, a missing email answers 400 and one that belongs to another account answers 409.
+- With a `placeholderDomain` (use a name under `.invalid`, which never receives mail) neither of them fails: the user gets `placeholderEmailOf(externalId, domain)` and a real email that was taken is kept in `properties.contactEmail`. Check `isPlaceholderEmail` before sending a message or showing the address.
+- `startUserSession` answers 404 for an unknown user and 403 `ACCOUNT_DISABLED` for a disabled one.
+- To remove the person, use `disableUser`, or `deleteUser` with `hardDelete: true`. A soft deleted user still holds its email and `externalId`, so syncing it again answers 409.
+- `recoverPassword`, `changePassword` and the social login do not know that an account is external: refuse them in your app if the other system must be the only way in.
 
 ## Changing a password and removing fields
 

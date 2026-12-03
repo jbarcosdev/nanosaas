@@ -7,6 +7,7 @@ import { EnsurePersonalOrganizationUseCase } from '@modules/organizations/use-ca
 import { UserOrigin, UserProps } from '@modules/users/entities'
 import { UserRepository } from '@modules/users/repositories'
 import { withDefaultPreferences } from '@modules/users/helpers/default-preferences'
+import { isPlaceholderEmail } from '@modules/users/helpers/placeholder-email'
 import { CreateUserUseCase } from '@modules/users/use-cases/create-user.use-case'
 import { authConfig } from '../helpers/auth-config'
 import { AuthEventPayload, AuthEventType } from '../helpers/auth-events'
@@ -52,10 +53,12 @@ export class RegisterUseCase extends BaseUseCase<Params, Output> {
             this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.MISSING_FIELDS })
         }
 
+        if (isPlaceholderEmail(email)) this.throwHttpError({ statusCode: HttpStatus.BAD_REQUEST, errorMessage: ErrorMessage.INVALID_EMAIL_FORMAT })
+
         const scope = Scope.system('register: the user does not exist yet')
         if (await this.userRepository.findByEmailWithPassword(email, scope)) this.throwHttpError({ statusCode: HttpStatus.CONFLICT, errorMessage: ErrorMessage.EMAIL_ALREADY_REGISTERED })
 
-        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', 'origin', 'disabledAt', ...userExtensions.protectedPaths()])
+        const allowed = omitPaths(payload!, [...CONTROL_FIELDS, 'role', 'properties', 'origin', 'externalId', 'disabledAt', ...userExtensions.protectedPaths()])
         const user = await this.createUser.execute({ payload: { ...allowed, origin: UserOrigin.FORM, preferences: withDefaultPreferences(allowed.preferences, params.requestContext?.situation) }, scope })
 
         if (getPersonalOrganization()) await this.ensurePersonalOrganization.execute({ actor: Actor.fromClaims({ userId: String(user._id) }).withProfile(user) })

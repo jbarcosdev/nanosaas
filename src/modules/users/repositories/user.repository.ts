@@ -11,7 +11,7 @@ export class UserRepository {
         collection: Collection.USERS,
         scoped: true,
         ownerField: '_id',
-        protectedFields: ['role', 'properties', 'avatarUrl', 'origin', 'disabledAt', ...userExtensions.protectedPaths()],
+        protectedFields: ['role', 'properties', 'avatarUrl', 'origin', 'externalId', 'disabledAt', ...userExtensions.protectedPaths()],
     })
 
     public async create (user: User, scope: Scope): Promise<User> {
@@ -65,6 +65,14 @@ export class UserRepository {
         return await User.create(user)
     }
 
+    public async findByExternalId (externalId: string, scope: Scope): Promise<UserProps | null> {
+        return await this._.findOne({
+            scope,
+            where: { externalId },
+            select: { password: 0 },
+        })
+    }
+
     public async findByEmailWithPassword (email: string, scope: Scope): Promise<User | null> {
         const input = this._.cleanInput(email)?.trim().toLowerCase()
 
@@ -79,5 +87,5 @@ export class UserRepository {
 }
 
 export const USER_INDEXES: IndexSpec[] = [
-    { collection: Collection.USERS, indexes: [{ key: { email: 1 }, unique: true }] },
+    { collection: Collection.USERS, indexes: [{ key: { email: 1 }, unique: true }, { key: { externalId: 1 }, unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }] },
 ]

@@ -51,9 +51,9 @@ export class LoginUseCase extends BaseUseCase<Params, Output> {
         }
 
         const user = await this.userRepository.findByEmailWithPassword(email, params.scope ?? Scope.system('login: the user is not known before the credentials are checked'))
-        const isValidPassword = user ? await user.verifyPassword(password) : await UserPassword.compare(password, DUMMY_PASSWORD_HASH)
+        const isValidPassword = user?.password ? await user.verifyPassword(password) : await UserPassword.compare(password, DUMMY_PASSWORD_HASH)
 
-        if (!user || !isValidPassword) {
+        if (!user?.password || !isValidPassword) {
             let locked = false
 
             if (limited) {

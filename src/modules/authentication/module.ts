@@ -8,6 +8,7 @@ import { RevokeTokenUseCase, Params as TParams, Output as TOutput } from './use-
 import { RegisterUseCase, Params as GParams, Output as GOutput } from './use-cases/register.use-case'
 import { RecoverPasswordUseCase, Params as HParams, Output as HOutput } from './use-cases/recover-password.use-case'
 import { IsTokenRevokedUseCase, Params as IParams, Output as IOutput } from './use-cases/is-token-revoked.use-case'
+import { StartUserSessionUseCase, Params as VParams, Output as VOutput } from './use-cases/start-user-session.use-case'
 
 export async function login (props: LParams): Promise<LOutput> {
     const loginUseCase = new LoginUseCase()
@@ -57,4 +58,9 @@ export async function register (props: GParams): Promise<GOutput> {
 export async function recoverPassword (props: HParams): Promise<HOutput> {
     const recoverPasswordUseCase = new RecoverPasswordUseCase()
     return recoverPasswordUseCase.execute(props)
+}
+
+export async function startUserSession (props: VParams): Promise<VOutput> {
+    const startUserSessionUseCase = new StartUserSessionUseCase()
+    return startUserSessionUseCase.execute(props)
 }

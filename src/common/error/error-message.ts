@@ -23,6 +23,7 @@ export enum ErrorMessage {
     INVALID_DOMAIN = '{{invalid_value}}: domains',
     INVALID_EMAIL_FORMAT = '{{invalid_email_format}}',
     INVALID_ENUM_VALUE = '{{invalid_enum_value}}',
+    INVALID_EXTERNAL_ID = '{{invalid_value}}: externalId',
     INVALID_JSON = '{{invalid_json}}',
     INVALID_OBJECT_ID = '{{invalid_object_id}}',
     INVALID_PROVIDER = '{{invalid_enum_value}}: provider',
