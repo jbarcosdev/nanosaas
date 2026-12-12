@@ -31,7 +31,7 @@ Every SaaS starts by rewriting the same base: accounts, sessions, teams, roles, 
 yarn add nanosaas
 ```
 
-Needs Node 22 or later and a MongoDB database. The package ships ESM and CJS and its own types.
+Needs Node 24 or later and a MongoDB database. The package ships ESM and CJS and its own types.
 
 ## Quick start
 

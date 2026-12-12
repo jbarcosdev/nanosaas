@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+- The minimum Node version is now 24.
+- `iso-data` 0.2.0.
+
 ## 0.15.0
 
 - Users that live in another system: the user has an `externalId` (unique when present, never writable by a client). `syncExternalUser` creates or updates the user from the profile that your product sends, without a password. With a `placeholderDomain` the email is optional: a person without one, or whose email belongs to another account, gets a placeholder address and the real one is kept in `properties.contactEmail`. `getUserByExternalId` finds the user and `startUserSession` issues the tokens from a trusted flow. Add the new index of `USER_INDEXES` with `ensureIndexes`. See [external users](docs/users-and-authentication.md#external-users).
