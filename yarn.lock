@@ -2785,10 +2785,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"iso-data@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "iso-data@npm:0.2.0"
-  checksum: 10c0/6a61c2c8c123cb2a8f613402ffe12c0f89276aae6b9bb4fd759cbb92382d443d21733d435a4c6960c4fa396f326ee5f3e96c91e9522f42a01b21a25ce5aeb77a
+"iso-data@npm:^0.2.1":
+  version: 0.2.1
+  resolution: "iso-data@npm:0.2.1"
+  checksum: 10c0/a1a575d968c18b3efa0a091d3c832ef86b12c82c90121de3465db506fc2efff451fc2a5dcde4b6a4f7c5e0cffbc8c4242be09c08828f44d8ebfd5b39ebe34249
   languageName: node
   linkType: hard
 
@@ -3681,7 +3681,7 @@ __metadata:
     "@types/jsonwebtoken": "npm:^9.0.10"
     "@types/node": "npm:^26.6.6"
     bcryptjs: "npm:^3.0.3"
-    iso-data: "npm:^0.2.0"
+    iso-data: "npm:^0.2.1"
     jest: "npm:^30.5.2"
     jsonwebtoken: "npm:^9.0.3"
     mongodb: "npm:^7.8.0"

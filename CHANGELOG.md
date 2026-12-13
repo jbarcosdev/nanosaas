@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1
+
+- `iso-data` 0.2.1.
+- Published from a job apart from the tests, so that only the publish step can publish.
+
 ## 0.16.0
 
 - The minimum Node version is now 24.
