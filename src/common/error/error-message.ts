@@ -1,5 +1,6 @@
 export enum ErrorMessage {
     ACCOUNT_DISABLED = '{{account_disabled}}',
+    API_KEY_LIMIT_REACHED = '{{api_key_limit_reached}}',
     BILLING_ACCOUNT_NOT_FOUND = '{{billing_account_not_found}}',
     BILLING_EVENT_FAILED = '{{billing_event_failed}}',
     BILLING_UNAVAILABLE = '{{billing_unavailable}}',
@@ -14,6 +15,7 @@ export enum ErrorMessage {
     INTEGRATION_REVOKED = '{{integration_revoked}}',
     INTERNAL_ERROR = '{{internal_error}}',
     INVALID_ACTIVITY_TYPE = '{{invalid_activity_type}}',
+    INVALID_API_KEY_PURPOSE = '{{invalid_api_key_purpose}}',
     INVALID_AVATAR_URL = '{{invalid_avatar_url}}',
     INVALID_BILLING_ACCOUNT_STATUS = '{{invalid_billing_account_status}}',
     INVALID_BILLING_PLATFORM = '{{invalid_billing_platform}}',
@@ -23,6 +25,7 @@ export enum ErrorMessage {
     INVALID_DOMAIN = '{{invalid_value}}: domains',
     INVALID_EMAIL_FORMAT = '{{invalid_email_format}}',
     INVALID_ENUM_VALUE = '{{invalid_enum_value}}',
+    INVALID_EXPIRATION = '{{invalid_value}}: expiresAt',
     INVALID_EXTERNAL_ID = '{{invalid_value}}: externalId',
     INVALID_JSON = '{{invalid_json}}',
     INVALID_OBJECT_ID = '{{invalid_object_id}}',

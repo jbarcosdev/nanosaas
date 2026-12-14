@@ -3,6 +3,7 @@ import { getContextConfigs } from '../utils/config-context'
 
 export interface NanosaasConfig {
     appName?: string
+    apiKeyPrefix?: string
     collectionPrefix?: string
     envPrefix?: string
     dbUri?: string
@@ -67,6 +68,15 @@ export const getDatabaseName = (): string => resolve('DB_NAME', current.dbName) 
 export const getTokenIssuer = (): string => resolve('TOKEN_ISSUER', current.tokenIssuer) ?? getAppName()
 
 export const getTokenKeyVersion = (): number => Number(resolve('TOKEN_KEY_VERSION', current.tokenKeyVersion?.toString())) || DEFAULT_TOKEN_KEY_VERSION
+
+const API_KEY_PREFIX = /^[A-Za-z0-9]+(_[A-Za-z0-9]+)*$/
+
+export const getApiKeyPrefix = (): string => {
+    const prefix = resolve('API_KEY_PREFIX', current.apiKeyPrefix) ?? getAppName().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+    if (!API_KEY_PREFIX.test(prefix)) throw new Error(`[Config] The prefix of the api keys can only have letters, numbers and underscores between them: ${prefix}`)
+
+    return prefix
+}
 
 export const getApiBaseUrl = (): string => (resolve('API_BASE_URL', current.apiBaseUrl) ?? '').replace(/\/$/, '')
 

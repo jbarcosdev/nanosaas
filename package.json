@@ -46,6 +46,10 @@
             "types": "./dist/modules/authentication/index.d.ts",
             "default": "./dist/modules/authentication/index.js"
         },
+        "./api-keys": {
+            "types": "./dist/modules/api-keys/index.d.ts",
+            "default": "./dist/modules/api-keys/index.js"
+        },
         "./organizations": {
             "types": "./dist/modules/organizations/index.d.ts",
             "default": "./dist/modules/organizations/index.js"

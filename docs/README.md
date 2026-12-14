@@ -15,4 +15,5 @@
 - [OAuth and integrations](oauth-and-integrations.md)
 - [Activities](activities.md)
 - [Verifications](verifications.md)
+- [API keys](api-keys.md)
 - [HTTP](http.md)
