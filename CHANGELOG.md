@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1
+
+- The token requests of the OAuth providers (code exchange and refresh) send `Accept: application/json`, so platforms that answer form encoded by default, such as GitHub, return a readable token.
+- `GenericOAuthProvider` accepts `tokenHeaders` to add or override headers of those requests.
+
 ## 0.17.0
 
 - API keys (`nanosaas/api-keys`): long lived keys that a person creates for scripts, tools and integrations, with the brand of your app as prefix (`apiKeyPrefix`, by default the `appName`). `issueApiKey` answers the key once and stores its hash, with an optional expiration, purpose and `resourceId`; `verifyApiKey`, `isApiKey`, `listApiKeys`, `revokeApiKey` and `revokeApiKeys` cover the rest. `apiKeyPurposes.register` sets the limit per person and `assertAllowed`, to restrict them to a plan. Add `API_KEY_INDEXES` to `ensureIndexes`. See [API keys](docs/api-keys.md).

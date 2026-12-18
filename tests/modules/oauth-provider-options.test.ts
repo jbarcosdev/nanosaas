@@ -14,7 +14,27 @@ const request = { service: 'slack', state: 'state-1', redirectUri: 'https://app.
 describe('the options of a generic provider', () => {
     afterEach(() => jest.restoreAllMocks())
 
-    const answer = (body: Record<string, unknown>) => jest.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
+    const answer = (body: Record<string, unknown>) => jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify(body), { status: 200 }))
+
+    it('asks for json in the code exchange and the refresh by default', async () => {
+        const spy = answer({ access_token: 'access-1' })
+        const provider = new GenericOAuthProvider(settings)
+
+        await provider.exchangeCode({ service: 'slack', code: 'code-1', redirectUri: request.redirectUri, codeVerifier: 'verifier-1' })
+        await provider.refreshAccessToken('refresh-1')
+
+        for (const [, init] of spy.mock.calls) expect((init?.headers as Record<string, string>).Accept).toBe('application/json')
+    })
+
+    it('adds and overrides the headers of the token requests', async () => {
+        const spy = answer({ access_token: 'access-1' })
+        const provider = new GenericOAuthProvider({ ...settings, tokenHeaders: { Accept: 'application/vnd.test+json', 'X-Api-Version': '2' } })
+
+        await provider.exchangeCode({ service: 'slack', code: 'code-1', redirectUri: request.redirectUri, codeVerifier: 'verifier-1' })
+        await provider.refreshAccessToken('refresh-1')
+
+        for (const [, init] of spy.mock.calls) expect(init?.headers).toMatchObject({ Accept: 'application/vnd.test+json', 'X-Api-Version': '2' })
+    })
 
     it('sends the scopes as scope by default', () => {
         const query = new URL(new GenericOAuthProvider(settings).authorizationUrl(request)).searchParams

@@ -24,6 +24,7 @@ export interface GenericOAuthProviderOptions {
     claims?: GenericClaims
     scopeParameter?: string
     codeTokenPath?: string
+    tokenHeaders?: Record<string, string>
 }
 
 const text = (value: unknown): string | undefined => value === undefined || value === null || value === '' ? undefined : String(value)
@@ -56,6 +57,10 @@ export class GenericOAuthProvider extends OAuth2Provider {
 
     protected scopeParameter (): string {
         return this.settings.scopeParameter ?? super.scopeParameter()
+    }
+
+    protected tokenHeaders (): Record<string, string> {
+        return { ...super.tokenHeaders(), ...this.settings.tokenHeaders }
     }
 
     protected tokensOfCode (data: Record<string, any>): TokenResponse {

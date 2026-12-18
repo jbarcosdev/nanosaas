@@ -50,6 +50,10 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
         return 'scope'
     }
 
+    protected tokenHeaders (): Record<string, string> {
+        return { Accept: 'application/json' }
+    }
+
     protected tokensOfCode (data: Record<string, any>): TokenResponse {
         return data
     }
@@ -83,6 +87,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
     async exchangeCode (params: CodeExchangeParams): Promise<OAuthResult> {
         const { data: answer } = await http<Record<string, any>>(this.tokenEndpoint, {
             method: RequestMethod.POST,
+            headers: this.tokenHeaders(),
             form: {
                 client_id: this.clientId(),
                 client_secret: this.clientSecret(),
@@ -114,6 +119,7 @@ export abstract class OAuth2Provider implements OAuthProviderAdapter {
     async refreshAccessToken (refreshToken: string): Promise<RefreshedToken> {
         const { data } = await http<TokenResponse>(this.tokenEndpoint, {
             method: RequestMethod.POST,
+            headers: this.tokenHeaders(),
             form: {
                 client_id: this.clientId(),
                 client_secret: this.clientSecret(),
