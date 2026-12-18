@@ -28,6 +28,8 @@ export enum ErrorMessage {
     INVALID_EXPIRATION = '{{invalid_value}}: expiresAt',
     INVALID_EXTERNAL_ID = '{{invalid_value}}: externalId',
     INVALID_JSON = '{{invalid_json}}',
+    INVALID_NOTIFICATION_CHANNEL = '{{invalid_notification_channel}}',
+    INVALID_NOTIFICATION_TYPE = '{{invalid_notification_type}}',
     INVALID_OBJECT_ID = '{{invalid_object_id}}',
     INVALID_PROVIDER = '{{invalid_enum_value}}: provider',
     INVALID_RETURN_PATH = '{{invalid_value}}: returnPath',

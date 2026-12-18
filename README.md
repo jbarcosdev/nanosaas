@@ -73,6 +73,7 @@ Import only what you use.
 | `nanosaas/activities` | activity tracking |
 | `nanosaas/verifications` | codes and links that confirm an action |
 | `nanosaas/api-keys` | long lived keys with the brand of your app |
+| `nanosaas/notifications` | inbox, preferences and delivery to email, SMS, WhatsApp or push |
 | `nanosaas/db` | `MongoRepository`, `ensureIndexes` |
 | `nanosaas/http` | `BaseController`, routes, the Lambda handler |
 | `nanosaas/events` | the in process event bus |
@@ -103,6 +104,7 @@ Import only what you use.
 - [Activities](docs/activities.md)
 - [Verifications](docs/verifications.md)
 - [API keys](docs/api-keys.md)
+- [Notifications](docs/notifications.md)
 - [HTTP](docs/http.md)
 
 ## Contributing

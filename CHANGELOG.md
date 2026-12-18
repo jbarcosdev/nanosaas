@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0
+
+- Notifications (`nanosaas/notifications`): the inbox of a person and the delivery of a message to its channels. `sendNotification` (trusted scope only) stores the notification for the `IN_APP` channel and hands it to the provider of every other `NotificationChannel` (`EMAIL`, `SMS`, `WHATSAPP`, `PUSH`), each one registered with `notificationChannels.register`, and answers the `NotificationDeliveryStatus` of each. Types are registered with `notificationTypes.register`, with their default channels. A person lists (`listNotifications`), counts the unread (`countUnreadNotifications`), marks as read (`markNotificationsRead`) and dismisses (`dismissNotification`, a soft delete) their own, and chooses per type and channel what they receive (`getNotificationPreferences`, `updateNotificationPreference`); `preferences.notifications.emailEnabled` and `pushEnabled` of the user are honored. `notifyOn` turns an event of the bus into one or many notifications. It publishes `NotificationEventType.CREATED` and `DELIVERY_FAILED`. `notificationConfig.retentionDays` expires them. Add `NOTIFICATION_INDEXES` to `ensureIndexes`. See [notifications](docs/notifications.md).
+
 ## 0.17.1
 
 - The token requests of the OAuth providers (code exchange and refresh) send `Accept: application/json`, so platforms that answer form encoded by default, such as GitHub, return a readable token.
