@@ -144,6 +144,27 @@ describe('notifications', () => {
         expect(email.send).toHaveBeenCalledTimes(1)
     })
 
+    it('turns off a whole channel with the switches of the account', async () => {
+        notificationChannels.register(NotificationChannel.EMAIL, { send: jest.fn() })
+
+        fakeMongo.collection('users').docs[0].preferences = { notifications: { inAppEnabled: false } }
+        const { notification, deliveries } = await send()
+
+        expect(notification).toBeUndefined()
+        expect(deliveries.map(item => item.channel)).toEqual([NotificationChannel.EMAIL])
+
+        notificationTypes.register({ type: 'alert', channels: [NotificationChannel.SMS, NotificationChannel.WHATSAPP] })
+        fakeMongo.collection('users').docs[0].preferences = { notifications: { smsEnabled: false, whatsappEnabled: true } }
+        const sms = { send: jest.fn() }
+        const whatsapp = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.SMS, sms)
+        notificationChannels.register(NotificationChannel.WHATSAPP, whatsapp)
+        await send({ type: 'alert' })
+
+        expect(sms.send).not.toHaveBeenCalled()
+        expect(whatsapp.send).toHaveBeenCalledTimes(1)
+    })
+
     it('expires the notification when a retention is set', async () => {
         notificationConfig.retentionDays = 30
 

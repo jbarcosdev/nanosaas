@@ -2,7 +2,7 @@ import { BaseEntity } from '@common/base/base.entity'
 import { BaseUseCase, BaseUseCaseParams } from '@common/base/base.use-case'
 import { ErrorMessage, HttpStatus } from '@common/error'
 import { eventBus } from '@common/events'
-import { UserProps } from '@modules/users/entities'
+import { NotificationPreferencesProps, UserProps } from '@modules/users/entities'
 import { UserRepository } from '@modules/users/repositories'
 import { Notification, NotificationPreferenceProps, NotificationProps } from '../entities'
 import { NotificationChannel, notificationConfig, notificationTypes } from '../helpers/notification-catalog'
@@ -11,6 +11,14 @@ import { NotificationDeliveryResult, NotificationDeliveryStatus, NotificationEve
 import { NotificationPreferenceRepository, NotificationRepository } from '../repositories'
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+const CHANNEL_SWITCH: Record<NotificationChannel, keyof NotificationPreferencesProps> = {
+    [NotificationChannel.EMAIL]: 'emailEnabled',
+    [NotificationChannel.IN_APP]: 'inAppEnabled',
+    [NotificationChannel.PUSH]: 'pushEnabled',
+    [NotificationChannel.SMS]: 'smsEnabled',
+    [NotificationChannel.WHATSAPP]: 'whatsappEnabled',
+}
 
 export interface SendNotificationPayload {
     userId: string
@@ -71,9 +79,7 @@ export class SendNotificationUseCase extends BaseUseCase<Params, Output> {
     }
 
     private isEnabled (channel: NotificationChannel, type: string, user: UserProps, disabled: NotificationPreferenceProps[]): boolean {
-        const global = user.preferences?.notifications
-        if (channel === NotificationChannel.EMAIL && global?.emailEnabled === false) return false
-        if (channel === NotificationChannel.PUSH && global?.pushEnabled === false) return false
+        if (user.preferences?.notifications?.[CHANNEL_SWITCH[channel]] === false) return false
 
         return !disabled.some(item => item.type === type && item.channel === channel)
     }

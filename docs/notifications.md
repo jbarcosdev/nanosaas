@@ -45,7 +45,7 @@ const { notification, deliveries } = await sendNotification({
 
 - `channels` in the payload narrows the channels of the type for this notification.
 - A user that does not exist or is disabled gets nothing.
-- Before sending, each channel is checked against the person: `preferences.notifications.emailEnabled` and `pushEnabled` of the user turn off every email or push notification, and the preferences below turn off one type in one channel.
+- Before sending, each channel is checked against the person: the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`) turn off a whole channel when they are `false`, and the preferences below turn off one type in one channel.
 - The answer has the stored `notification` (when `IN_APP` was used) and one `deliveries` entry per channel with its `NotificationDeliveryStatus` (`SENT`, `FAILED`, `SKIPPED`).
 - `notificationConfig.retentionDays` sets `expiresAt` on the stored notification (a TTL index removes it).
 

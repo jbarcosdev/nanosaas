@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.19.0
+
+- `preferences.notifications` of the user has three more switches, `inAppEnabled`, `smsEnabled` and `whatsappEnabled`, next to `pushEnabled` and `emailEnabled`. A channel whose switch is `false` is left out of every notification, and a switch that is not set means the channel is on.
+
 ## 0.18.0
 
-- Notifications (`nanosaas/notifications`): the inbox of a person and the delivery of a message to its channels. `sendNotification` (trusted scope only) stores the notification for the `IN_APP` channel and hands it to the provider of every other `NotificationChannel` (`EMAIL`, `SMS`, `WHATSAPP`, `PUSH`), each one registered with `notificationChannels.register`, and answers the `NotificationDeliveryStatus` of each. Types are registered with `notificationTypes.register`, with their default channels. A person lists (`listNotifications`), counts the unread (`countUnreadNotifications`), marks as read (`markNotificationsRead`) and dismisses (`dismissNotification`, a soft delete) their own, and chooses per type and channel what they receive (`getNotificationPreferences`, `updateNotificationPreference`); `preferences.notifications.emailEnabled` and `pushEnabled` of the user are honored. `notifyOn` turns an event of the bus into one or many notifications. It publishes `NotificationEventType.CREATED` and `DELIVERY_FAILED`. `notificationConfig.retentionDays` expires them. Add `NOTIFICATION_INDEXES` to `ensureIndexes`. See [notifications](docs/notifications.md).
+- Notifications (`nanosaas/notifications`): the inbox of a person and the delivery of a message to its channels. `sendNotification` (trusted scope only) stores the notification for the `IN_APP` channel and hands it to the provider of every other `NotificationChannel` (`EMAIL`, `SMS`, `WHATSAPP`, `PUSH`), each one registered with `notificationChannels.register`, and answers the `NotificationDeliveryStatus` of each. Types are registered with `notificationTypes.register`, with their default channels. A person lists (`listNotifications`), counts the unread (`countUnreadNotifications`), marks as read (`markNotificationsRead`) and dismisses (`dismissNotification`, a soft delete) their own, and chooses per type and channel what they receive (`getNotificationPreferences`, `updateNotificationPreference`); the switches of `preferences.notifications` of the user are honored. `notifyOn` turns an event of the bus into one or many notifications. It publishes `NotificationEventType.CREATED` and `DELIVERY_FAILED`. `notificationConfig.retentionDays` expires them. Add `NOTIFICATION_INDEXES` to `ensureIndexes`. See [notifications](docs/notifications.md).
 
 ## 0.17.1
 
