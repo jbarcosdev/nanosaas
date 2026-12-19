@@ -5,8 +5,6 @@ import { CountUnseenNotificationsUseCase, Params as UnseenParams, Output as Unse
 import { MarkNotificationsSeenUseCase, Params as SeenParams, Output as SeenOutput } from './use-cases/mark-notifications-seen.use-case'
 import { MarkNotificationsReadUseCase, Params as MParams, Output as MOutput } from './use-cases/mark-notifications-read.use-case'
 import { DismissNotificationUseCase, Params as DParams, Output as DOutput } from './use-cases/dismiss-notification.use-case'
-import { GetNotificationPreferencesUseCase, Params as GParams, Output as GOutput } from './use-cases/get-notification-preferences.use-case'
-import { UpdateNotificationPreferenceUseCase, Params as UParams, Output as UOutput } from './use-cases/update-notification-preference.use-case'
 
 export async function sendNotification (props: SParams): Promise<SOutput> {
     const useCase = new SendNotificationUseCase()
@@ -40,15 +38,5 @@ export async function markNotificationsRead (props: MParams): Promise<MOutput> {
 
 export async function dismissNotification (props: DParams): Promise<DOutput> {
     const useCase = new DismissNotificationUseCase()
-    return useCase.execute(props)
-}
-
-export async function getNotificationPreferences (props: GParams): Promise<GOutput> {
-    const useCase = new GetNotificationPreferencesUseCase()
-    return useCase.execute(props)
-}
-
-export async function updateNotificationPreference (props: UParams): Promise<UOutput> {
-    const useCase = new UpdateNotificationPreferenceUseCase()
     return useCase.execute(props)
 }

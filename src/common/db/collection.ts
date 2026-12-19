@@ -10,7 +10,6 @@ export enum Collection {
     INTEGRATIONS = 'integrations',
     INVITATIONS = 'invitations',
     MEMBERSHIPS = 'memberships',
-    NOTIFICATION_PREFERENCES = 'notification_preferences',
     NOTIFICATIONS = 'notifications',
     OAUTH_STATES = 'oauth_states',
     ORGANIZATIONS = 'organizations',

@@ -54,9 +54,4 @@ export const NOTIFICATION_INDEXES: IndexSpec[] = [{
         { key: { ownerId: 1, seenAt: 1 } },
         { key: { expiresAt: 1 }, expireAfterSeconds: 0, sparse: true },
     ],
-}, {
-    collection: Collection.NOTIFICATION_PREFERENCES,
-    indexes: [
-        { key: { ownerId: 1, type: 1, channel: 1 }, unique: true },
-    ],
 }]

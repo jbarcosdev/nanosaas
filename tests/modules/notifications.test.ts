@@ -10,7 +10,6 @@ import {
     countUnreadNotifications,
     countUnseenNotifications,
     dismissNotification,
-    getNotificationPreferences,
     listNotifications,
     markNotificationsRead,
     markNotificationsSeen,
@@ -19,7 +18,6 @@ import {
     notificationTypes,
     notifyOn,
     sendNotification,
-    updateNotificationPreference,
 } from '@modules/notifications'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
@@ -32,7 +30,6 @@ jest.mock('@common/db/mongo-db.client', () => ({
 }))
 
 const notifications = () => fakeMongo.collection('notifications')
-const preferences = () => fakeMongo.collection('notification_preferences')
 const userId = new ObjectId()
 const otherId = new ObjectId()
 const actor = actorFor({ _id: userId })
@@ -130,19 +127,16 @@ describe('notifications', () => {
         expect(failed).toEqual([{ userId: String(userId), type: 'results', channel: NotificationChannel.EMAIL, error: 'smtp down' }])
     })
 
-    it('respects the account switches and the preferences of each type', async () => {
+    it('leaves the email out when the account turns it off and sends it again when it does not', async () => {
         const email = { send: jest.fn() }
         notificationChannels.register(NotificationChannel.EMAIL, email)
 
         fakeMongo.collection('users').docs[0].preferences = { notifications: { emailEnabled: false } }
         expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP])
+        expect(email.send).not.toHaveBeenCalled()
 
         fakeMongo.collection('users').docs[0].preferences = {}
-        await updateNotificationPreference({ actor, payload: { type: 'results', channel: NotificationChannel.IN_APP, enabled: false } })
-        const { notification, deliveries } = await send()
-
-        expect(notification).toBeUndefined()
-        expect(deliveries.map(item => item.channel)).toEqual([NotificationChannel.EMAIL])
+        expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP, NotificationChannel.EMAIL])
         expect(email.send).toHaveBeenCalledTimes(1)
     })
 
@@ -237,27 +231,6 @@ describe('notifications', () => {
         expect((await listNotifications({ actor })).items).toHaveLength(0)
         expect(notifications().docs).toHaveLength(1)
         expect(notifications().docs[0].deletedAt).toBeInstanceOf(Date)
-    })
-
-    it('answers the preferences of every type and channel, on by default', async () => {
-        await updateNotificationPreference({ actor, payload: { type: 'results', channel: NotificationChannel.EMAIL, enabled: false } })
-        await updateNotificationPreference({ actor, payload: { type: 'results', channel: NotificationChannel.EMAIL, enabled: false } })
-
-        const view = await getNotificationPreferences({ actor })
-
-        expect(preferences().docs).toHaveLength(1)
-        expect(view).toEqual(expect.arrayContaining([
-            { type: 'results', channel: NotificationChannel.IN_APP, enabled: true },
-            { type: 'results', channel: NotificationChannel.EMAIL, enabled: false },
-            { type: 'system', channel: NotificationChannel.IN_APP, enabled: true },
-        ]))
-        expect(await getNotificationPreferences({ actor: other })).toEqual(expect.arrayContaining([{ type: 'results', channel: NotificationChannel.EMAIL, enabled: true }]))
-    })
-
-    it('refuses a preference for a channel that the type does not use', async () => {
-        const error = await catchError(updateNotificationPreference({ actor, payload: { type: 'results', channel: NotificationChannel.SMS, enabled: false } }))
-
-        expect(error.statusCode).toBe(HttpStatus.BAD_REQUEST)
     })
 
     it('notifies from an event of the bus, to one person or to many, and never breaks the publisher', async () => {

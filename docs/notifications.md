@@ -1,6 +1,6 @@
 # Notifications
 
-`nanosaas/notifications` is the inbox of a person and the delivery of a message to the channels that the person accepts. It stores the notifications, lists them, counts the unread ones, marks them as read, keeps the preferences of each person and hands the message to a provider for each channel (email, SMS, WhatsApp, push). It does not decide when to notify or what to say: your app does, usually from an event of the bus.
+`nanosaas/notifications` is the inbox of a person and the delivery of a message to the channels that the person accepts. It stores the notifications, lists them, counts the unread ones, marks them as read, hands the message to a provider for each channel (email, SMS, WhatsApp, push). It does not decide when to notify or what to say: your app does, usually from an event of the bus.
 
 ## Types and channels
 
@@ -45,7 +45,7 @@ const { notification, deliveries } = await sendNotification({
 
 - `channels` in the payload narrows the channels of the type for this notification.
 - A user that does not exist or is disabled gets nothing.
-- Before sending, each channel is checked against the person: the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`) turn off a whole channel when they are `false`, and the preferences below turn off one type in one channel.
+- Before sending, each channel is checked against the person: the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`) turn off a whole channel when they are `false`.
 - The answer has the stored `notification` (when `IN_APP` was used) and one `deliveries` entry per channel with its `NotificationDeliveryStatus` (`SENT`, `FAILED`, `SKIPPED`).
 - `notificationConfig.retentionDays` sets `expiresAt` on the stored notification (a TTL index removes it).
 
@@ -80,14 +80,7 @@ A notification is **seen** when the person knew it was there (they opened the in
 
 ## Preferences
 
-`getNotificationPreferences` answers every registered type with each of its channels and whether it is enabled (on by default). `updateNotificationPreference` changes one; the channel must be one of the type.
-
-```ts
-import { getNotificationPreferences, updateNotificationPreference } from 'nanosaas/notifications'
-
-await updateNotificationPreference({ actor, payload: { type: 'weekly_summary', channel: NotificationChannel.EMAIL, enabled: false } })
-const view = await getNotificationPreferences({ actor })
-```
+What a person receives is decided by the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`). A channel whose switch is `false` is left out of every notification; a switch that is not set means the channel is on. Your app decides which of them the person can change: an app that never lets the inbox be turned off simply never writes `inAppEnabled`.
 
 ## Events
 
@@ -95,4 +88,4 @@ const view = await getNotificationPreferences({ actor })
 
 ## Indexes
 
-`NOTIFICATION_INDEXES` has the indexes of the notifications and of the preferences. Add it to `ensureIndexes`.
+`NOTIFICATION_INDEXES` has the indexes of the notifications. Add it to `ensureIndexes`.

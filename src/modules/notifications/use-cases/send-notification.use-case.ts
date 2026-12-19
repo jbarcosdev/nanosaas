@@ -4,11 +4,11 @@ import { ErrorMessage, HttpStatus } from '@common/error'
 import { eventBus } from '@common/events'
 import { NotificationPreferencesProps, UserProps } from '@modules/users/entities'
 import { UserRepository } from '@modules/users/repositories'
-import { Notification, NotificationPreferenceProps, NotificationProps } from '../entities'
+import { Notification, NotificationProps } from '../entities'
 import { NotificationChannel, notificationConfig, notificationTypes } from '../helpers/notification-catalog'
 import { NotificationRecipient, notificationChannels } from '../helpers/notification-channels'
 import { NotificationDeliveryResult, NotificationDeliveryStatus, NotificationEventPayload, NotificationEventType } from '../helpers/notification-events'
-import { NotificationPreferenceRepository, NotificationRepository } from '../repositories'
+import { NotificationRepository } from '../repositories'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -42,7 +42,6 @@ export interface Output {
 export class SendNotificationUseCase extends BaseUseCase<Params, Output> {
     constructor (
         private readonly repository = new NotificationRepository(),
-        private readonly preferences = new NotificationPreferenceRepository(),
         private readonly users = new UserRepository(),
         private readonly events = eventBus,
         private readonly now = () => Date.now(),
@@ -62,8 +61,7 @@ export class SendNotificationUseCase extends BaseUseCase<Params, Output> {
         const user = await this.users.findById(payload.userId, scope)
         if (!user || user.disabledAt) return { deliveries: [] }
 
-        const disabled = await this.preferences.findDisabled(payload.userId, scope)
-        const channels = requested.filter(channel => this.isEnabled(channel, payload.type, user, disabled))
+        const channels = requested.filter(channel => this.isEnabled(channel, user))
         const result: Output = { deliveries: [] }
 
         if (channels.includes(NotificationChannel.IN_APP)) {
@@ -78,10 +76,8 @@ export class SendNotificationUseCase extends BaseUseCase<Params, Output> {
         return result
     }
 
-    private isEnabled (channel: NotificationChannel, type: string, user: UserProps, disabled: NotificationPreferenceProps[]): boolean {
-        if (user.preferences?.notifications?.[CHANNEL_SWITCH[channel]] === false) return false
-
-        return !disabled.some(item => item.type === type && item.channel === channel)
+    private isEnabled (channel: NotificationChannel, user: UserProps): boolean {
+        return user.preferences?.notifications?.[CHANNEL_SWITCH[channel]] !== false
     }
 
     private async store (payload: SendNotificationPayload, scope: NonNullable<Params['scope']>): Promise<NotificationProps> {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0
+
+- The preferences of a person for notifications live only in `preferences.notifications` of the user. The per type preferences and their collection were removed, and `NOTIFICATION_INDEXES` only has the index of the notifications.
+
 ## 0.20.0
 
 - Notifications are seen and read apart: they have `seenAt` next to `readAt`. `countUnseenNotifications` and `markNotificationsSeen` serve the badge of an inbox (opening it marks everything as seen), while `countUnreadNotifications`, `markNotificationsRead` and the `unreadOnly` filter of `listNotifications` keep following what the person opened. `markNotificationsRead` also marks as seen. `NOTIFICATION_INDEXES` has a new index on `ownerId` and `seenAt`: run `ensureIndexes` again. Notifications stored before this version count as unseen.
