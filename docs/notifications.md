@@ -16,6 +16,8 @@ notificationTypes.register(
 )
 ```
 
+Names of types and channels are used as keys of the preferences of the user, so they must not contain dots: use underscores (`order_shipped`, `my_channel`). A dot in a key breaks the paths that update a document in MongoDB.
+
 A channel is a string. `NotificationChannel` names the built in ones (`in_app`, `email`, `push`, `sms`, `whatsapp`), and any other string is valid once a provider is registered for it, so your product can add `telegram`, `slack` or whatever its users connect. A channel that is neither built in nor registered is refused with a 400.
 
 `in_app` is built in: the notification is stored and the person reads it with `listNotifications`. Every other channel needs a provider, the same way the email provider is a port:
@@ -108,6 +110,8 @@ A notification is **seen** when the person knew it was there (they opened the in
 ## Preferences
 
 What a person receives is decided by `preferences.notifications` of the user. The person changes it with the normal update of the user, and only what they changed is stored: whatever is not set follows the type.
+
+Keys of `channels` and `types` are the names of your channels and types, so they follow the same rule: no dots, underscores instead.
 
 - `channels`: one entry per channel, with `enabled` (`false` switches the channel off) and `mutedUntil`. It works for the built in channels and for the ones that your product registers.
 - `mutedUntil`: silences every channel until that date. nanosaas only stores and compares the date, your app decides which ranges it offers (8 hours, 24 hours, until tomorrow).

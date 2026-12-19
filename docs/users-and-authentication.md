@@ -53,6 +53,10 @@ const session = await startUserSession({ userId: String(user._id), scope: Scope.
 
 `updateUser` keeps the sibling fields and does not remove a field that arrives empty or `null`. To remove fields, list their paths in `unset`: `updateUser({ id, payload: { firstName: 'Ana' }, unset: ['lastName', 'preferences.timezone'], actor })`. `email`, `password` and `_id` cannot be removed (400), and the paths a client cannot write (`role`, `properties`, the extensions that are not `clientWritable`) are ignored, as they are for `payload`.
 
+## Preferences
+
+The user keeps its `preferences`: `language`, `country`, `currency`, `timezone`, `reports` and `notifications`, plus whatever your product adds with an [extension](extensions.md). `preferences.notifications` decides what the person receives (channels, mutes and types they switched off) and is described in [notifications](notifications.md#preferences). The person edits it with `updateUser`, like any other field.
+
 ## How long a session lasts
 
 The access token lasts one hour and the refresh token 30 days, with an absolute limit of 90 days for the whole session (7 and 7 for admins, or less if you set less). Set them with `configure({ accessTokenTtlSeconds, refreshTokenTtlDays, refreshTokenMaxAgeDays })`, with the variables `<PREFIX>_ACCESS_TOKEN_TTL_SECONDS`, `<PREFIX>_REFRESH_TOKEN_TTL_DAYS` and `<PREFIX>_REFRESH_TOKEN_MAX_AGE_DAYS`, or per tenant inside `runWithConfigs`. A value that is not a number greater than zero is refused when it is read, so a typo does not make every session expire at once. Refresh tokens are stored hashed.
