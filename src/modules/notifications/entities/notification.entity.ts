@@ -6,6 +6,7 @@ export interface NotificationProps extends BaseEntityProps {
     body?: string
     url?: string
     data?: Record<string, unknown>
+    seenAt?: string | Date | null
     readAt?: string | Date | null
     expiresAt?: string | Date
 }
@@ -18,6 +19,7 @@ export class Notification extends BaseEntity {
         public body?: string,
         public url?: string,
         public data?: Record<string, unknown>,
+        public seenAt?: Date,
         public readAt?: Date,
         public expiresAt?: Date,
     ) {
@@ -32,6 +34,7 @@ export class Notification extends BaseEntity {
             BaseEntity.toText(json.body),
             BaseEntity.toText(json.url),
             json.data,
+            BaseEntity.toDate(json.seenAt ?? undefined),
             BaseEntity.toDate(json.readAt ?? undefined),
             BaseEntity.toDate(json.expiresAt),
         )
@@ -45,6 +48,7 @@ export class Notification extends BaseEntity {
             body: this.body,
             url: this.url,
             data: this.data,
+            seenAt: this.seenAt,
             readAt: this.readAt,
             expiresAt: this.expiresAt,
         }

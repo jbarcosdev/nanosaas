@@ -20,10 +20,22 @@ export class NotificationRepository {
         return await this._.count({ scope, where: { readAt: null } as any })
     }
 
-    public async markRead (ids: string[] | undefined, now: Date, scope: Scope): Promise<number> {
-        const where = { readAt: null, ...(ids ? { _id: { $in: ids.map(id => this._.parseId(id)) } } : {}) }
+    public async countUnseen (scope: Scope): Promise<number> {
+        return await this._.count({ scope, where: { seenAt: null } as any })
+    }
 
-        return await this._.updateMany({ scope, where: where as any, payload: { readAt: now } })
+    public async markSeen (ids: string[] | undefined, now: Date, scope: Scope): Promise<number> {
+        return await this._.updateMany({ scope, where: { seenAt: null, ...this.idsWhere(ids) } as any, payload: { seenAt: now } })
+    }
+
+    public async markRead (ids: string[] | undefined, now: Date, scope: Scope): Promise<number> {
+        await this.markSeen(ids, now, scope)
+
+        return await this._.updateMany({ scope, where: { readAt: null, ...this.idsWhere(ids) } as any, payload: { readAt: now } })
+    }
+
+    private idsWhere (ids: string[] | undefined): Record<string, unknown> {
+        return ids ? { _id: { $in: ids.map(id => this._.parseId(id)) } } : {}
     }
 
     public async dismiss (id: string, scope: Scope): Promise<NotificationProps | null> {
@@ -39,6 +51,7 @@ export const NOTIFICATION_INDEXES: IndexSpec[] = [{
     indexes: [
         { key: { ownerId: 1, createdAt: -1 } },
         { key: { ownerId: 1, readAt: 1 } },
+        { key: { ownerId: 1, seenAt: 1 } },
         { key: { expiresAt: 1 }, expireAfterSeconds: 0, sparse: true },
     ],
 }, {

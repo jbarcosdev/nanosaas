@@ -8,10 +8,12 @@ import {
     NotificationDeliveryStatus,
     NotificationEventType,
     countUnreadNotifications,
+    countUnseenNotifications,
     dismissNotification,
     getNotificationPreferences,
     listNotifications,
     markNotificationsRead,
+    markNotificationsSeen,
     notificationChannels,
     notificationConfig,
     notificationTypes,
@@ -198,6 +200,32 @@ describe('notifications', () => {
         expect(await markNotificationsRead({ actor })).toEqual({ updated: 1 })
         expect(await countUnreadNotifications({ actor })).toEqual({ count: 0 })
         expect(await countUnreadNotifications({ actor: other })).toEqual({ count: 1 })
+    })
+
+    it('separates seen from read: seeing clears the count and keeps the unread ones, reading also marks as seen', async () => {
+        await send({ title: 'first' })
+        await send({ title: 'second' })
+        await send({ title: 'not mine' }, otherId)
+        const { items } = await listNotifications({ actor })
+
+        expect(await countUnseenNotifications({ actor })).toEqual({ count: 2 })
+        expect(await markNotificationsSeen({ actor })).toEqual({ updated: 2 })
+        expect(await countUnseenNotifications({ actor })).toEqual({ count: 0 })
+        expect(await countUnreadNotifications({ actor })).toEqual({ count: 2 })
+        expect(await markNotificationsSeen({ actor })).toEqual({ updated: 0 })
+        expect(await countUnseenNotifications({ actor: other })).toEqual({ count: 1 })
+
+        await send({ title: 'third' })
+        expect(await countUnseenNotifications({ actor })).toEqual({ count: 1 })
+
+        const third = (await listNotifications({ actor })).items.find(item => item.title === 'third')!
+        await markNotificationsRead({ actor, ids: [String(third._id)] })
+        const stored = notifications().docs.find(doc => doc.title === 'third')!
+
+        expect(stored.seenAt).toBeInstanceOf(Date)
+        expect(stored.readAt).toBeInstanceOf(Date)
+        expect(await countUnseenNotifications({ actor })).toEqual({ count: 0 })
+        expect(items).toHaveLength(2)
     })
 
     it('dismisses with a soft delete and only for its owner', async () => {

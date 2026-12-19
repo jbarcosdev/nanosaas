@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0
+
+- Notifications are seen and read apart: they have `seenAt` next to `readAt`. `countUnseenNotifications` and `markNotificationsSeen` serve the badge of an inbox (opening it marks everything as seen), while `countUnreadNotifications`, `markNotificationsRead` and the `unreadOnly` filter of `listNotifications` keep following what the person opened. `markNotificationsRead` also marks as seen. `NOTIFICATION_INDEXES` has a new index on `ownerId` and `seenAt`: run `ensureIndexes` again. Notifications stored before this version count as unseen.
+
 ## 0.19.0
 
 - `preferences.notifications` of the user has three more switches, `inAppEnabled`, `smsEnabled` and `whatsappEnabled`, next to `pushEnabled` and `emailEnabled`. A channel whose switch is `false` is left out of every notification, and a switch that is not set means the channel is on.

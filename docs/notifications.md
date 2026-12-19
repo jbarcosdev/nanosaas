@@ -67,16 +67,16 @@ notifyOn<OrderEvent>({
 These take the `actor` and only reach the notifications of that person.
 
 ```ts
-import { countUnreadNotifications, dismissNotification, listNotifications, markNotificationsRead } from 'nanosaas/notifications'
+import { countUnreadNotifications, countUnseenNotifications, dismissNotification, listNotifications, markNotificationsRead, markNotificationsSeen } from 'nanosaas/notifications'
 
 const { items, hasMore } = await listNotifications({ actor, unreadOnly: true, options: { page: 1, limit: 20 } })
-const { count } = await countUnreadNotifications({ actor })
+const { count } = await countUnseenNotifications({ actor })
+await markNotificationsSeen({ actor })
 await markNotificationsRead({ actor, ids: [id] })
-await markNotificationsRead({ actor })
 await dismissNotification({ actor, id })
 ```
 
-`markNotificationsRead` without `ids` marks all of them. `dismissNotification` is a soft delete.
+A notification is **seen** when the person knew it was there (they opened the inbox) and **read** when they opened that notification. `seenAt` and `readAt` are separate: `countUnseenNotifications` is what a bell badge shows and `markNotificationsSeen` clears it when the inbox opens, while `countUnreadNotifications` and `listNotifications` with `unreadOnly` keep the notifications that were not opened. Reading a notification also marks it as seen. Without `ids`, `markNotificationsSeen` and `markNotificationsRead` take all of them. `dismissNotification` is a soft delete.
 
 ## Preferences
 
