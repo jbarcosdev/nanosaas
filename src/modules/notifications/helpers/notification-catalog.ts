@@ -12,18 +12,19 @@ export enum NotificationType {
 
 export interface NotificationTypeDefinition {
     type: string
-    channels?: NotificationChannel[]
+    channels?: string[]
+    mandatory?: boolean
 }
 
-export type ResolvedNotificationType = NotificationTypeDefinition & { channels: NotificationChannel[] }
+export type ResolvedNotificationType = NotificationTypeDefinition & { channels: string[], mandatory: boolean }
 
-const DEFAULT_CHANNELS = [NotificationChannel.IN_APP]
+const DEFAULT_CHANNELS: string[] = [NotificationChannel.IN_APP]
 
 export class NotificationTypeRegistry {
     private readonly definitions = new Map<string, NotificationTypeDefinition>()
 
     constructor () {
-        for (const type of Object.values(NotificationType)) this.register({ type })
+        this.register({ type: NotificationType.SYSTEM, mandatory: true })
     }
 
     register (...definitions: NotificationTypeDefinition[]): void {
@@ -37,7 +38,7 @@ export class NotificationTypeRegistry {
     resolve (type: string): ResolvedNotificationType | undefined {
         const definition = this.definitions.get(type)
 
-        return definition ? { ...definition, channels: definition.channels ?? DEFAULT_CHANNELS } : undefined
+        return definition ? { ...definition, channels: definition.channels ?? DEFAULT_CHANNELS, mandatory: definition.mandatory ?? false } : undefined
     }
 
     list (): string[] {

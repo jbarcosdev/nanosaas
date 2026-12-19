@@ -43,6 +43,15 @@ export class UserRepository {
     }
 
 
+    public async findByIds (ids: string[], scope: Scope): Promise<UserProps[]> {
+        return await this._.findMany({
+            scope,
+            where: { _id: { $in: ids.map(id => this._.parseId(id)).filter(Boolean) } } as any,
+            select: { password: 0 },
+            options: { limit: ids.length },
+        })
+    }
+
     public async softDeleteById (id: string, scope: Scope, deletedReason?: string): Promise<UserProps | null> {
         const deleted = await this._.softDelete({ scope, where: { _id: this._.parseId(id) }, payload: { deletedReason } })
         if (!deleted) return null

@@ -1,5 +1,3 @@
-import { NotificationChannel } from './notification-catalog'
-
 export enum NotificationEventType {
     CREATED = 'notification.created',
     DELIVERY_FAILED = 'notification.delivery_failed',
@@ -9,7 +7,7 @@ export interface NotificationEventPayload {
     userId: string
     type: string
     notificationId?: string
-    channel?: NotificationChannel
+    channel?: string
     error?: string
 }
 
@@ -20,7 +18,7 @@ export enum NotificationDeliveryStatus {
 }
 
 export interface NotificationDeliveryResult {
-    channel: NotificationChannel
+    channel: string
     status: NotificationDeliveryStatus
-    error?: string
+    reason?: string
 }

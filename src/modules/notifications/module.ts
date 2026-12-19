@@ -1,4 +1,6 @@
 import { SendNotificationUseCase, Params as SParams, Output as SOutput } from './use-cases/send-notification.use-case'
+import { SendNotificationsUseCase, Params as BulkParams, Output as BulkOutput } from './use-cases/send-notifications.use-case'
+import { GetNotificationUseCase, Params as GParams, Output as GOutput } from './use-cases/get-notification.use-case'
 import { ListNotificationsUseCase, Params as LParams, Output as LOutput } from './use-cases/list-notifications.use-case'
 import { CountUnreadNotificationsUseCase, Params as CParams, Output as COutput } from './use-cases/count-unread-notifications.use-case'
 import { CountUnseenNotificationsUseCase, Params as UnseenParams, Output as UnseenOutput } from './use-cases/count-unseen-notifications.use-case'
@@ -8,6 +10,16 @@ import { DismissNotificationUseCase, Params as DParams, Output as DOutput } from
 
 export async function sendNotification (props: SParams): Promise<SOutput> {
     const useCase = new SendNotificationUseCase()
+    return useCase.execute(props)
+}
+
+export async function sendNotifications (props: BulkParams): Promise<BulkOutput> {
+    const useCase = new SendNotificationsUseCase()
+    return useCase.execute(props)
+}
+
+export async function getNotification (props: GParams): Promise<GOutput> {
+    const useCase = new GetNotificationUseCase()
     return useCase.execute(props)
 }
 

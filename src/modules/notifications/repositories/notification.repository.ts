@@ -12,6 +12,20 @@ export class NotificationRepository {
         return notification
     }
 
+    public async createMany (notifications: Notification[], scope: Scope): Promise<void> {
+        const insertedIds = await this._.createMany({ payload: notifications.map(notification => notification.toJSON()), scope })
+        const createdAt = new Date()
+
+        notifications.forEach((notification, index) => Object.assign(notification, { _id: insertedIds[index], createdAt }))
+    }
+
+    public async findById (id: string, scope: Scope): Promise<NotificationProps | null> {
+        const _id = this._.parseId(id)
+        if (!_id) return null
+
+        return await this._.findOne({ scope, where: { _id } })
+    }
+
     public async findByOwner (unreadOnly: boolean, options: QueryOptions, scope: Scope): Promise<{ items: NotificationProps[], hasMore: boolean }> {
         return await this._.findManyPaginated({ scope, where: (unreadOnly ? { readAt: null } : {}) as any, options })
     }

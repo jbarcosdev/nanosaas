@@ -1,10 +1,10 @@
 # Notifications
 
-`nanosaas/notifications` is the inbox of a person and the delivery of a message to the channels that the person accepts. It stores the notifications, lists them, counts the unread ones, marks them as read, hands the message to a provider for each channel (email, SMS, WhatsApp, push). It does not decide when to notify or what to say: your app does, usually from an event of the bus.
+`nanosaas/notifications` is the inbox of a person and the delivery of a message to the channels that the person accepts. It stores the notifications, lists them, counts the unread and the unseen ones, marks them as read, and hands the message to a provider for each channel (email, SMS, WhatsApp, push, or any channel that your product registers). It does not decide when to notify or what to say: your app does, usually from an event of the bus.
 
 ## Types and channels
 
-A notification has a `type`, which you register, and goes to channels (`NotificationChannel`: `IN_APP`, `EMAIL`, `SMS`, `WHATSAPP`, `PUSH`). A type says which channels it uses by default; without `channels` it is only `IN_APP`.
+A notification has a `type`, which you register, and goes to channels. A type is the category of the notification (`reaction`, `mention`, `order_shipped`) and says which channels it uses by default; without `channels` it is only `in_app`.
 
 ```ts
 import { NotificationChannel, notificationTypes } from 'nanosaas/notifications'
@@ -12,22 +12,32 @@ import { NotificationChannel, notificationTypes } from 'nanosaas/notifications'
 notificationTypes.register(
     { type: 'order_shipped', channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL] },
     { type: 'weekly_summary', channels: [NotificationChannel.EMAIL] },
+    { type: 'password_reset', channels: [NotificationChannel.EMAIL], mandatory: true },
 )
 ```
 
-`IN_APP` is built in: the notification is stored and the person reads it with `listNotifications`. Every other channel needs a provider, the same way the email provider is a port:
+A channel is a string. `NotificationChannel` names the built in ones (`in_app`, `email`, `push`, `sms`, `whatsapp`), and any other string is valid once a provider is registered for it, so your product can add `telegram`, `slack` or whatever its users connect. A channel that is neither built in nor registered is refused with a 400.
+
+`in_app` is built in: the notification is stored and the person reads it with `listNotifications`. Every other channel needs a provider, the same way the email provider is a port:
 
 ```ts
-import { NotificationChannel, notificationChannels } from 'nanosaas/notifications'
+import { NotificationDeliveryStatus, notificationChannels } from 'nanosaas/notifications'
 
-notificationChannels.register(NotificationChannel.EMAIL, {
+notificationChannels.register('telegram', {
     async send ({ recipient, message }) {
-        await mailer.send({ to: recipient.email, language: recipient.language, subject: message.title, text: message.body })
+        const chatId = recipient.properties?.telegramChatId
+        if (!chatId) return { status: NotificationDeliveryStatus.SKIPPED, reason: 'not_connected' }
+
+        await telegram.sendMessage(chatId, `${message.title}\n${message.body}`)
     },
 })
 ```
 
-`recipient` carries `userId`, `email` and `language` (from the stored preferences of the user). `message` carries `type`, `title`, `body`, `url` and `data`. A provider that throws does not break anything: the delivery is answered as `FAILED` and `NotificationEventType.DELIVERY_FAILED` is published. A channel without a provider is answered as `SKIPPED`.
+`recipient` carries `userId`, `email`, `language` (from the stored preferences of the user) and the `properties` of the user, where your app can keep the address of a channel. `message` carries `type`, `title`, `body`, `url`, `icon`, `actionLabel` and `data`.
+
+A provider that returns nothing is answered as `SENT`. It can return `SKIPPED` with a `reason` when the person has no destination for that channel. A provider that throws does not break anything: the delivery is answered as `FAILED` with the message as `reason` and `NotificationEventType.DELIVERY_FAILED` is published. A channel without a provider is answered as `SKIPPED` with the reason `no_provider`.
+
+A `mandatory` type (security alerts, a password reset) ignores every preference of the person: mutes, switched off channels and switched off types. It still goes only through the channels that it declares. The built in `system` type is mandatory.
 
 ## Sending
 
@@ -39,15 +49,31 @@ import { sendNotification } from 'nanosaas/notifications'
 
 const { notification, deliveries } = await sendNotification({
     scope: Scope.system('order shipped'),
-    payload: { userId, type: 'order_shipped', title: 'Your order is on its way', url: '/orders/42', data: { orderId: '42' } },
+    payload: {
+        userId,
+        type: 'order_shipped',
+        title: 'Your order is on its way',
+        body: 'It arrives on Friday',
+        url: '/orders/42',
+        icon: 'package',
+        actionLabel: 'Track order',
+        data: { orderId: '42' },
+        overrides: { email: { title: 'Order 42 has shipped', body: 'The full detail of your order...' } },
+    },
 })
 ```
 
-- `channels` in the payload narrows the channels of the type for this notification.
+- `channels` in the payload replaces the channels of the type for this notification.
+- `overrides` gives a channel its own `title`, `body`, `url`, `icon` and `actionLabel`: a push has little room, an email carries the detail. A channel uses its override and falls back to the values of the payload. The notification that the inbox stores uses the payload plus the override of `in_app`.
 - A user that does not exist or is disabled gets nothing.
-- Before sending, each channel is checked against the person: the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`) turn off a whole channel when they are `false`.
-- The answer has the stored `notification` (when `IN_APP` was used) and one `deliveries` entry per channel with its `NotificationDeliveryStatus` (`SENT`, `FAILED`, `SKIPPED`).
+- The external channels are delivered first and the notification is stored once, with the result of every channel in `deliveries` (`channel`, `status` as `NotificationDeliveryStatus` `sent`, `failed` or `skipped`, and an optional `reason`). Only a notification that goes to `in_app` is stored; the answer has it and the same `deliveries`.
 - `notificationConfig.retentionDays` sets `expiresAt` on the stored notification (a TTL index removes it).
+
+To notify many people, `sendNotifications` takes a list of payloads, loads the users at once, delivers with a limited concurrency (`concurrency`, 10 by default) and stores the notifications in batches. It answers one result per payload, in order, with its `deliveries`, its `notification` and an `error` when that payload failed, so one bad payload does not stop the rest.
+
+```ts
+const { results } = await sendNotifications({ scope: Scope.system('weekly summary'), payloads })
+```
 
 ## From an event
 
@@ -67,9 +93,10 @@ notifyOn<OrderEvent>({
 These take the `actor` and only reach the notifications of that person.
 
 ```ts
-import { countUnreadNotifications, countUnseenNotifications, dismissNotification, listNotifications, markNotificationsRead, markNotificationsSeen } from 'nanosaas/notifications'
+import { countUnreadNotifications, countUnseenNotifications, dismissNotification, getNotification, listNotifications, markNotificationsRead, markNotificationsSeen } from 'nanosaas/notifications'
 
 const { items, hasMore } = await listNotifications({ actor, unreadOnly: true, options: { page: 1, limit: 20 } })
+const notification = await getNotification({ actor, id })
 const { count } = await countUnseenNotifications({ actor })
 await markNotificationsSeen({ actor })
 await markNotificationsRead({ actor, ids: [id] })
@@ -80,7 +107,30 @@ A notification is **seen** when the person knew it was there (they opened the in
 
 ## Preferences
 
-What a person receives is decided by the switches in `preferences.notifications` of the user (`inAppEnabled`, `emailEnabled`, `pushEnabled`, `smsEnabled`, `whatsappEnabled`). A channel whose switch is `false` is left out of every notification; a switch that is not set means the channel is on. Your app decides which of them the person can change: an app that never lets the inbox be turned off simply never writes `inAppEnabled`.
+What a person receives is decided by `preferences.notifications` of the user. The person changes it with the normal update of the user, and only what they changed is stored: whatever is not set follows the type.
+
+- `channels`: one entry per channel, with `enabled` (`false` switches the channel off) and `mutedUntil`. It works for the built in channels and for the ones that your product registers.
+- `mutedUntil`: silences every channel until that date. nanosaas only stores and compares the date, your app decides which ranges it offers (8 hours, 24 hours, until tomorrow).
+- `types`: for each type, which channels the person switched off (`false`) or switched on (`true`). A `true` adds a channel that the type does not use by default, for a person who connected one of their own.
+
+```ts
+preferences.notifications = {
+    mutedUntil: new Date(Date.now() + 8 * 60 * 60 * 1000),
+    channels: { telegram: { enabled: false }, email: { mutedUntil } },
+    types: { reaction: { push: false }, mention: { telegram: true } },
+}
+```
+
+For each channel of a notification the rules go in this order:
+
+1. `in_app` is always stored: it cannot be switched off or silenced, so a muted person still finds everything in the inbox.
+2. A `mandatory` type goes out through its channels and nothing else is checked.
+3. An active mute (`mutedUntil` of the person or of the channel) leaves the channel out.
+4. A channel with `enabled: false` is left out.
+5. A type switched off for that channel is left out.
+6. Otherwise the channel goes out if the type uses it, or if the person switched it on for that type. A `channels` list in the payload replaces the channels of the type and does not add the ones that the person switched on.
+
+A channel for which the person has no destination is not an error: its provider answers `SKIPPED`.
 
 ## Events
 

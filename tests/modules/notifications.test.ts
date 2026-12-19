@@ -10,6 +10,7 @@ import {
     countUnreadNotifications,
     countUnseenNotifications,
     dismissNotification,
+    getNotification,
     listNotifications,
     markNotificationsRead,
     markNotificationsSeen,
@@ -18,6 +19,7 @@ import {
     notificationTypes,
     notifyOn,
     sendNotification,
+    sendNotifications,
 } from '@modules/notifications'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
@@ -44,6 +46,9 @@ const catchError = async (promise: Promise<unknown>): Promise<any> => {
     }
 }
 
+const setPreferences = (notificationsPreferences: Record<string, unknown>) => { fakeMongo.collection('users').docs[0].preferences = { notifications: notificationsPreferences } }
+const inAnHour = () => new Date(Date.now() + 60 * 60 * 1000)
+
 const send = (payload: Record<string, unknown> = {}, id = userId) => sendNotification({ scope: system(), payload: { userId: String(id), type: 'results', title: 'Official results', ...payload } })
 
 describe('notifications', () => {
@@ -67,7 +72,7 @@ describe('notifications', () => {
         expect(notification).toMatchObject({ type: 'results', title: 'Official results', url: '/results/1', data: { place: 1 } })
         expect(deliveries).toEqual([
             { channel: NotificationChannel.IN_APP, status: NotificationDeliveryStatus.SENT },
-            { channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.SKIPPED },
+            { channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.SKIPPED, reason: 'no_provider' },
         ])
         expect(String(notifications().docs[0].ownerId)).toBe(String(userId))
     })
@@ -100,8 +105,8 @@ describe('notifications', () => {
 
         expect(deliveries[1]).toEqual({ channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.SENT })
         expect(email.send).toHaveBeenCalledWith({
-            recipient: { userId: String(userId), email: 'ana@mail.com', language: 'es' },
-            message: { type: 'results', title: 'Official results', body: 'You won', url: undefined, data: undefined },
+            recipient: { userId: String(userId), email: 'ana@mail.com', language: 'es', properties: undefined },
+            message: { type: 'results', title: 'Official results', body: 'You won', url: undefined, icon: undefined, actionLabel: undefined, data: undefined },
         })
     })
 
@@ -123,7 +128,7 @@ describe('notifications', () => {
         const { notification, deliveries } = await send()
 
         expect(notification).toBeDefined()
-        expect(deliveries[1]).toEqual({ channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.FAILED, error: 'smtp down' })
+        expect(deliveries[1]).toEqual({ channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.FAILED, reason: 'smtp down' })
         expect(failed).toEqual([{ userId: String(userId), type: 'results', channel: NotificationChannel.EMAIL, error: 'smtp down' }])
     })
 
@@ -131,34 +136,119 @@ describe('notifications', () => {
         const email = { send: jest.fn() }
         notificationChannels.register(NotificationChannel.EMAIL, email)
 
-        fakeMongo.collection('users').docs[0].preferences = { notifications: { emailEnabled: false } }
+        setPreferences({ channels: { email: { enabled: false } } })
         expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP])
         expect(email.send).not.toHaveBeenCalled()
 
-        fakeMongo.collection('users').docs[0].preferences = {}
+        setPreferences({})
         expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP, NotificationChannel.EMAIL])
         expect(email.send).toHaveBeenCalledTimes(1)
     })
 
-    it('turns off a whole channel with the switches of the account', async () => {
-        notificationChannels.register(NotificationChannel.EMAIL, { send: jest.fn() })
-
-        fakeMongo.collection('users').docs[0].preferences = { notifications: { inAppEnabled: false } }
-        const { notification, deliveries } = await send()
-
-        expect(notification).toBeUndefined()
-        expect(deliveries.map(item => item.channel)).toEqual([NotificationChannel.EMAIL])
-
-        notificationTypes.register({ type: 'alert', channels: [NotificationChannel.SMS, NotificationChannel.WHATSAPP] })
-        fakeMongo.collection('users').docs[0].preferences = { notifications: { smsEnabled: false, whatsappEnabled: true } }
+    it('turns off any channel with the preferences of the account, but never the inbox', async () => {
+        notificationTypes.register({ type: 'alert', channels: [NotificationChannel.IN_APP, NotificationChannel.SMS, NotificationChannel.WHATSAPP] })
         const sms = { send: jest.fn() }
         const whatsapp = { send: jest.fn() }
         notificationChannels.register(NotificationChannel.SMS, sms)
         notificationChannels.register(NotificationChannel.WHATSAPP, whatsapp)
-        await send({ type: 'alert' })
 
+        setPreferences({ channels: { in_app: { enabled: false }, sms: { enabled: false }, whatsapp: { enabled: true } } })
+        const { notification } = await send({ type: 'alert' })
+
+        expect(notification).toBeDefined()
         expect(sms.send).not.toHaveBeenCalled()
         expect(whatsapp.send).toHaveBeenCalledTimes(1)
+    })
+
+    it('registers a channel of the product, hands it the properties of the person and refuses unknown ones', async () => {
+        const telegram = { send: jest.fn().mockResolvedValue(undefined) }
+        notificationChannels.register('telegram', telegram)
+        notificationTypes.register({ type: 'mention', channels: [NotificationChannel.IN_APP, 'telegram'] })
+        fakeMongo.collection('users').docs[0].properties = { telegramChatId: '42' }
+
+        const { deliveries } = await send({ type: 'mention', body: 'Luis mentioned you' })
+
+        expect(deliveries).toEqual([
+            { channel: NotificationChannel.IN_APP, status: NotificationDeliveryStatus.SENT },
+            { channel: 'telegram', status: NotificationDeliveryStatus.SENT },
+        ])
+        expect(telegram.send.mock.calls[0][0].recipient.properties).toEqual({ telegramChatId: '42' })
+        expect((await catchError(send({ type: 'mention', channels: ['slack'] }))).statusCode).toBe(HttpStatus.BAD_REQUEST)
+    })
+
+    it('keeps the outcome of each channel in the stored notification, including a provider that skips', async () => {
+        notificationChannels.register(NotificationChannel.EMAIL, { send: jest.fn().mockResolvedValue({ status: NotificationDeliveryStatus.SKIPPED, reason: 'not_connected' }) })
+
+        const { deliveries } = await send()
+
+        expect(deliveries[1]).toEqual({ channel: NotificationChannel.EMAIL, status: NotificationDeliveryStatus.SKIPPED, reason: 'not_connected' })
+        expect(notifications().docs[0].deliveries).toEqual(deliveries)
+    })
+
+    it('gives each channel its own text and stores the inbox one', async () => {
+        const email = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.EMAIL, email)
+
+        await send({
+            body: 'short',
+            icon: 'trophy',
+            actionLabel: 'Open',
+            overrides: { email: { title: 'Your official results', body: 'the long version' }, in_app: { actionLabel: 'See results' } },
+        })
+
+        expect(email.send.mock.calls[0][0].message).toMatchObject({ title: 'Your official results', body: 'the long version', icon: 'trophy', actionLabel: 'Open' })
+        expect(notifications().docs[0]).toMatchObject({ title: 'Official results', body: 'short', icon: 'trophy', actionLabel: 'See results' })
+    })
+
+    it('lets a mandatory type through every mute, switch and opt out', async () => {
+        const email = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.EMAIL, email)
+        notificationTypes.register({ type: 'password_reset', channels: [NotificationChannel.EMAIL], mandatory: true })
+        setPreferences({ mutedUntil: inAnHour(), channels: { email: { enabled: false, mutedUntil: inAnHour() } }, types: { password_reset: { email: false } } })
+
+        await send({ type: 'password_reset' })
+
+        expect(email.send).toHaveBeenCalledTimes(1)
+        expect(notificationTypes.resolve('system')?.mandatory).toBe(true)
+    })
+
+    it('silences everything or a channel until a date, never the inbox, and lets it through afterwards', async () => {
+        const email = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.EMAIL, email)
+
+        setPreferences({ mutedUntil: inAnHour() })
+        expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP])
+
+        setPreferences({ channels: { email: { mutedUntil: inAnHour() } } })
+        expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP])
+
+        setPreferences({ mutedUntil: new Date(Date.now() - 1000), channels: { email: { mutedUntil: new Date(Date.now() - 1000) } } })
+        expect((await send()).deliveries.map(item => item.channel)).toEqual([NotificationChannel.IN_APP, NotificationChannel.EMAIL])
+        expect(email.send).toHaveBeenCalledTimes(1)
+        expect(notifications().docs).toHaveLength(3)
+    })
+
+    it('turns a type off in one channel and opts a type into a channel it does not use by default', async () => {
+        const email = { send: jest.fn() }
+        const telegram = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.EMAIL, email)
+        notificationChannels.register('telegram', telegram)
+
+        setPreferences({ types: { results: { email: false } } })
+        await send()
+        expect(email.send).not.toHaveBeenCalled()
+
+        setPreferences({ types: { results: { telegram: true } } })
+        await send()
+        expect(telegram.send).toHaveBeenCalledTimes(1)
+        expect(email.send).toHaveBeenCalledTimes(1)
+
+        await send({ channels: [NotificationChannel.IN_APP] })
+        expect(telegram.send).toHaveBeenCalledTimes(1)
+
+        setPreferences({ mutedUntil: inAnHour(), types: { results: { telegram: true } } })
+        await send()
+        expect(telegram.send).toHaveBeenCalledTimes(1)
     })
 
     it('expires the notification when a retention is set', async () => {
@@ -231,6 +321,53 @@ describe('notifications', () => {
         expect((await listNotifications({ actor })).items).toHaveLength(0)
         expect(notifications().docs).toHaveLength(1)
         expect(notifications().docs[0].deletedAt).toBeInstanceOf(Date)
+    })
+
+    it('answers one notification of the person and nothing of another person', async () => {
+        await send({ title: 'mine' })
+        const id = String((await listNotifications({ actor })).items[0]._id)
+
+        expect(await getNotification({ actor, id })).toMatchObject({ title: 'mine' })
+        expect((await catchError(getNotification({ actor: other, id }))).statusCode).toBe(HttpStatus.NOT_FOUND)
+    })
+
+    it('sends to many people at once, each with its own preferences, and reports the failures apart', async () => {
+        const email = { send: jest.fn() }
+        notificationChannels.register(NotificationChannel.EMAIL, email)
+        const created: unknown[] = []
+        eventBus.subscribe(NotificationEventType.CREATED, async event => { created.push(event.payload) })
+        setPreferences({ channels: { email: { enabled: false } } })
+        const ghost = new ObjectId()
+
+        const { results } = await sendNotifications({
+            scope: system(),
+            payloads: [
+                { userId: String(userId), type: 'results', title: 'for Ana' },
+                { userId: String(otherId), type: 'results', title: 'for Luis' },
+                { userId: String(ghost), type: 'results', title: 'nobody' },
+                { userId: String(otherId), type: 'unknown', title: 'broken' },
+            ],
+        })
+
+        expect(results.map(item => item.deliveries.map(delivery => delivery.channel))).toEqual([
+            [NotificationChannel.IN_APP],
+            [NotificationChannel.IN_APP, NotificationChannel.EMAIL],
+            [],
+            [],
+        ])
+        expect(results[0].notification).toMatchObject({ title: 'for Ana' })
+        expect(results[2].notification).toBeUndefined()
+        expect(results[3].error).toBeDefined()
+        expect(notifications().docs.map(doc => doc.title).sort()).toEqual(['for Ana', 'for Luis'])
+        expect(email.send).toHaveBeenCalledTimes(1)
+        expect(created).toHaveLength(2)
+        expect((await listNotifications({ actor })).items.map(item => item.title)).toEqual(['for Ana'])
+    })
+
+    it('only lets a trusted scope send to many', async () => {
+        const error = await catchError(sendNotifications({ actor, payloads: [] }))
+
+        expect(error.statusCode).toBe(HttpStatus.FORBIDDEN)
     })
 
     it('notifies from an event of the bus, to one person or to many, and never breaks the publisher', async () => {

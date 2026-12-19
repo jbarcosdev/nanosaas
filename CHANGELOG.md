@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0
+
+- Notification channels are open: a channel is a string, `NotificationChannel` only names the built in ones, and any channel with a provider registered through `notificationChannels.register` (`telegram`, `slack`...) is valid. The provider receives the `properties` of the user in `recipient` and can answer `SKIPPED` with a `reason`. A delivery now answers `reason` instead of `error`, and a channel without a provider answers `SKIPPED` with the reason `no_provider`.
+- A notification has `icon`, `actionLabel` and `deliveries` (the `channel`, `status` and `reason` of every channel it went through). The payload of `sendNotification` takes `icon`, `actionLabel` and `overrides`, a text of its own for each channel. The external channels are delivered first and the notification is stored once, with its `deliveries`.
+- `sendNotifications` sends to many people at once (users loaded together, limited concurrency, notifications stored in batches) and answers one result per payload. `getNotification` reads one notification of the person.
+- A type can be `mandatory`: it ignores mutes, switched off channels and switched off types. The built in `system` type is mandatory.
+- The preferences of `preferences.notifications` are open and replace the fixed switches (`pushEnabled`, `emailEnabled`, `inAppEnabled`, `smsEnabled`, `whatsappEnabled`, now removed): `channels` (`enabled` and `mutedUntil` per channel), `mutedUntil` for every channel at once and `types` (the channels that the person switched off or on for each type). `in_app` is always stored and cannot be switched off or silenced.
+
 ## 0.21.0
 
 - The preferences of a person for notifications live only in `preferences.notifications` of the user. The per type preferences and their collection were removed, and `NOTIFICATION_INDEXES` only has the index of the notifications.

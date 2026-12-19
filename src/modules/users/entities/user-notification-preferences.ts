@@ -1,31 +1,62 @@
+import { BaseEntity } from '@common/base/base.entity'
+
+export interface NotificationChannelPreferenceProps {
+    enabled?: boolean
+    mutedUntil?: string | Date
+}
+
 export interface NotificationPreferencesProps {
-    pushEnabled?: boolean
-    emailEnabled?: boolean
-    inAppEnabled?: boolean
-    smsEnabled?: boolean
-    whatsappEnabled?: boolean
+    mutedUntil?: string | Date
+    channels?: Record<string, NotificationChannelPreferenceProps>
+    types?: Record<string, Record<string, boolean>>
+}
+
+const entriesOf = (value: unknown): [string, unknown][] => value && typeof value === 'object' ? Object.entries(value) : []
+
+export class NotificationChannelPreference {
+    constructor (
+        public enabled?: boolean,
+        public mutedUntil?: Date,
+    ) {}
+
+    static fromJSON (props: NotificationChannelPreferenceProps): NotificationChannelPreference {
+        return new NotificationChannelPreference(
+            typeof props?.enabled === 'boolean' ? props.enabled : undefined,
+            BaseEntity.toDate(props?.mutedUntil),
+        )
+    }
+
+    toJSON (): NotificationChannelPreferenceProps {
+        return {
+            enabled: this.enabled,
+            mutedUntil: this.mutedUntil,
+        }
+    }
 }
 
 export class NotificationPreferences {
     constructor (
-        public pushEnabled?: boolean,
-        public emailEnabled?: boolean,
-        public inAppEnabled?: boolean,
-        public smsEnabled?: boolean,
-        public whatsappEnabled?: boolean,
+        public mutedUntil?: Date,
+        public channels?: Record<string, NotificationChannelPreference>,
+        public types?: Record<string, Record<string, boolean>>,
     ) {}
 
     static fromJSON (props: NotificationPreferencesProps): NotificationPreferences {
-        return new NotificationPreferences(props.pushEnabled, props.emailEnabled, props.inAppEnabled, props.smsEnabled, props.whatsappEnabled)
+        const channels = entriesOf(props.channels).map(([channel, value]) => [channel, NotificationChannelPreference.fromJSON(value as NotificationChannelPreferenceProps)] as const)
+        const types = entriesOf(props.types).map(([type, value]) => [type, Object.fromEntries(entriesOf(value).filter(([, enabled]) => typeof enabled === 'boolean')) as Record<string, boolean>] as const)
+
+        return new NotificationPreferences(
+            BaseEntity.toDate(props.mutedUntil),
+            channels.length ? Object.fromEntries(channels) : undefined,
+            types.length ? Object.fromEntries(types) : undefined,
+        )
     }
 
     toJSON (): NotificationPreferencesProps {
         return {
-            pushEnabled: this.pushEnabled,
-            emailEnabled: this.emailEnabled,
-            inAppEnabled: this.inAppEnabled,
-            smsEnabled: this.smsEnabled,
-            whatsappEnabled: this.whatsappEnabled,
+            mutedUntil: this.mutedUntil,
+            channels: this.channels && Object.fromEntries(Object.entries(this.channels).map(([channel, value]) => [channel, value.toJSON()])),
+            types: this.types,
         }
     }
 }

@@ -1,7 +1,8 @@
 import { EventBus, eventBus } from '@common/events'
 import { logger } from '@common/logger'
 import { Scope } from '@common/db'
-import { SendNotificationPayload, SendNotificationUseCase } from '../use-cases/send-notification.use-case'
+import { SendNotificationPayload } from './notification-dispatcher'
+import { SendNotificationUseCase } from '../use-cases/send-notification.use-case'
 
 export type NotificationBuilder<TPayload> = (payload: TPayload) => SendNotificationPayload | SendNotificationPayload[] | undefined | Promise<SendNotificationPayload | SendNotificationPayload[] | undefined>
 
