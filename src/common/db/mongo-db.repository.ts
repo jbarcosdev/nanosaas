@@ -452,7 +452,7 @@ export class MongoRepository<T> {
             const collection = db.collection(collectionName(this.collection))
             const result = await collection.updateMany(
                 filter,
-                { $set: toSet },
+                { $set: toSet, $inc: { __v: 1 } },
             )
             const countUpdated = result.modifiedCount
             return countUpdated

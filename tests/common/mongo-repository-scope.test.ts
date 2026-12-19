@@ -356,6 +356,12 @@ describe('MongoRepository stamps', () => {
         expect(update.$set.updatedBy).toEqual(new ObjectId(USER))
     })
 
+    it('increments the version of every document that updateMany changes', async () => {
+        await scopedRepo().updateMany({ where: {}, payload: { status: 'READ' } as any, scope: Scope.canEdit(user()) })
+
+        expect(updateMany.mock.calls[0][1].$inc).toEqual({ __v: 1 })
+    })
+
     it('marks the document as deleted by the user, only if it is theirs', async () => {
         await scopedRepo().softDelete({ where: { _id: DOC_ID }, payload: { deletedReason: 'bye' } as any, scope: Scope.canManage(user()) })
 

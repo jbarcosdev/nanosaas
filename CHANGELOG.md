@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1
+
+- `updateMany` of `MongoRepository` increments `__v` of every document it changes, as `updateOne`, `softDelete` and `archiveOne` already did. Before, the version stayed behind, so a change made in bulk, such as marking notifications as seen or read, did not conflict with a client holding an older version.
+
 ## 0.22.0
 
 - Notification channels are open: a channel is a string, `NotificationChannel` only names the built in ones, and any channel with a provider registered through `notificationChannels.register` (`telegram`, `slack`...) is valid. The provider receives the `properties` of the user in `recipient` and can answer `SKIPPED` with a `reason`. A delivery now answers `reason` instead of `error`, and a channel without a provider answers `SKIPPED` with the reason `no_provider`.
