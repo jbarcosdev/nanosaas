@@ -31,6 +31,10 @@ export class ApiKeyRepository {
         return await this._.findAll({ scope, where: this.activeWhere(filter), options: { sortBy: { _id: -1 } } })
     }
 
+    public async findAll (filter: ApiKeyFilter, scope: Scope): Promise<ApiKeyProps[]> {
+        return await this._.findAll({ scope, where: this.filterWhere(filter), options: { sortBy: { _id: -1 } } })
+    }
+
     public async countUsable (filter: ApiKeyFilter & { resourceId?: string | null }, now: Date, scope: Scope): Promise<number> {
         const where = { ...this.activeWhere(filter), resourceId: filter.resourceId ?? null, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }
 
@@ -52,9 +56,12 @@ export class ApiKeyRepository {
         return await this._.updateMany({ scope, where: this.activeWhere(filter), payload: { revokedAt: now } })
     }
 
-    private activeWhere ({ ownerId, purpose, resourceId }: ApiKeyFilter): any {
+    private activeWhere (filter: ApiKeyFilter): any {
+        return { revokedAt: null, ...this.filterWhere(filter) }
+    }
+
+    private filterWhere ({ ownerId, purpose, resourceId }: ApiKeyFilter): any {
         return {
-            revokedAt: null,
             ...(ownerId ? { ownerId: this._.parseId(ownerId) } : {}),
             ...(purpose ? { purpose } : {}),
             ...(resourceId ? { resourceId } : {}),

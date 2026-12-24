@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0
+
+- `listApiKeys` answers every key, the revoked ones included, and each one has `status` (`ApiKeyStatus`: `active`, `expired` or `revoked`) and `revokedAt`. Before it left the revoked ones out: ask for `statuses: [ApiKeyStatus.ACTIVE, ApiKeyStatus.EXPIRED]` to keep that behavior.
+
 ## 0.22.1
 
 - `updateMany` of `MongoRepository` increments `__v` of every document it changes, as `updateOne`, `softDelete` and `archiveOne` already did. Before, the version stayed behind, so a change made in bulk, such as marking notifications as seen or read, did not conflict with a client holding an older version.

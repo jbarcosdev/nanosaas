@@ -48,6 +48,12 @@ await revokeApiKeys({ actor })
 await revokeApiKeys({ scope: Scope.system('the job was deleted'), resourceId: jobId })
 ```
 
+`listApiKeys` answers every key with its `status` (`ApiKeyStatus.ACTIVE`, `EXPIRED` or `REVOKED`), newest first. `statuses` keeps only some of them:
+
+```ts
+await listApiKeys({ actor, statuses: [ApiKeyStatus.ACTIVE] })
+```
+
 A person sees and revokes only their own keys. A trusted `scope` revokes the keys of a `userId` or of a `resourceId` and needs one of the two. To rotate the keys of a resource, revoke them and issue a new one.
 
 Changing the password or closing the sessions does not revoke the API keys. Call `revokeApiKeys` if your app should.

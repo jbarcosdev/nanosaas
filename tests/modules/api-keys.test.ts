@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb'
 import { configure, resetConfig } from '@common/config'
 import { Scope } from '@common/db'
 import { ErrorMessage, HttpError, HttpStatus } from '@common/error'
-import { apiKeyPurposes, isApiKey, issueApiKey, listApiKeys, revokeApiKey, revokeApiKeys, verifyApiKey } from '@modules/api-keys'
+import { ApiKeyStatus, apiKeyPurposes, isApiKey, issueApiKey, listApiKeys, revokeApiKey, revokeApiKeys, verifyApiKey } from '@modules/api-keys'
 import { actorFor } from '../support/actors'
 import { fakeMongo } from '../support/fake-mongo-client'
 
@@ -125,5 +125,21 @@ describe('api keys', () => {
         expect((await catchError(verifyApiKey({ key: bound.key }))).errorMessage).toBe(ErrorMessage.INVALID_TOKEN)
         expect((await verifyApiKey({ key: free.key })).userId).toBe(String(userId))
         expect((await catchError(revokeApiKeys({ scope: Scope.system('everything') }))).statusCode).toBe(HttpStatus.BAD_REQUEST)
+    })
+
+    it('lists every key with its status and filters by it', async () => {
+        const active = await issue('Active')
+        const expired = await issue('Expired')
+        const revoked = await issue('Revoked')
+        apiKeys().docs.find(doc => doc.name === 'Expired')!.expiresAt = new Date(Date.now() - 1000)
+        await revokeApiKey({ actor, id: revoked.id })
+
+        const all = await listApiKeys({ actor })
+
+        expect(Object.fromEntries(all.map(key => [key.id, key.status]))).toEqual({ [active.id]: ApiKeyStatus.ACTIVE, [expired.id]: ApiKeyStatus.EXPIRED, [revoked.id]: ApiKeyStatus.REVOKED })
+        expect(all.find(key => key.id === revoked.id)!.revokedAt).toBeInstanceOf(Date)
+        expect((await listApiKeys({ actor, statuses: [ApiKeyStatus.REVOKED] })).map(key => key.id)).toEqual([revoked.id])
+        expect((await listApiKeys({ actor, statuses: [ApiKeyStatus.ACTIVE, ApiKeyStatus.EXPIRED] })).map(key => key.name).sort()).toEqual(['Active', 'Expired'])
+        expect(await listApiKeys({ actor: other })).toEqual([])
     })
 })

@@ -11,6 +11,12 @@ export interface ApiKeyProps extends BaseEntityProps {
     revokedAt?: string | Date | null
 }
 
+export enum ApiKeyStatus {
+    ACTIVE = 'active',
+    EXPIRED = 'expired',
+    REVOKED = 'revoked',
+}
+
 export interface ApiKeyView {
     id: string
     name: string
@@ -21,6 +27,8 @@ export interface ApiKeyView {
     createdAt: Date
     expiresAt?: Date
     lastUsedAt?: Date
+    revokedAt?: Date
+    status: ApiKeyStatus
 }
 
 export class ApiKey extends BaseEntity {
@@ -56,6 +64,12 @@ export class ApiKey extends BaseEntity {
         return !!this.expiresAt && this.expiresAt <= now
     }
 
+    statusAt (now: Date): ApiKeyStatus {
+        if (this.revokedAt) return ApiKeyStatus.REVOKED
+
+        return this.isExpired(now) ? ApiKeyStatus.EXPIRED : ApiKeyStatus.ACTIVE
+    }
+
     toJSON (): ApiKeyProps {
         return {
             ...super.toJSON(),
@@ -70,7 +84,7 @@ export class ApiKey extends BaseEntity {
         }
     }
 
-    toView (): ApiKeyView {
+    toView (now = new Date()): ApiKeyView {
         return {
             id: String(this._id),
             name: this.name!,
@@ -81,6 +95,8 @@ export class ApiKey extends BaseEntity {
             createdAt: this.createdAt!,
             expiresAt: this.expiresAt,
             lastUsedAt: this.lastUsedAt,
+            revokedAt: this.revokedAt,
+            status: this.statusAt(now),
         }
     }
 }
