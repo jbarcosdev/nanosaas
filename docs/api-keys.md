@@ -37,6 +37,21 @@ It answers who the key belongs to, not an actor: build it as you do for a sessio
 
 A key is not a session. Decide which routes accept one, and accept it only there: managing keys, changing the password or deleting the account should ask for a session. A key of a platform operator acts for that operator, so keep the routes that accept keys narrow.
 
+## Accepting keys in `BaseController`
+
+By default the routes of `BaseController` only accept session tokens. `setApiKeyAccess` says which requests may use a key instead:
+
+```ts
+import { setApiKeyAccess } from 'nanosaas/http'
+
+setApiKeyAccess({
+    allows: request => !SESSION_ONLY_ROUTES.has(request.routeKey),
+    purpose: 'api',
+})
+```
+
+The actor of an accepted key is built from its owner and has no session, so it can do what the person can do, in any of their organizations: leave out of `allows` the routes that manage keys or credentials, delete things or issue tokens that would outlive the key. A key bound to a `resourceId` is never accepted here. The organization is resolved from the request, as with a session. `purpose` is optional (`ApiKeyPurpose.API` by default).
+
 ## Listing and revoking
 
 ```ts

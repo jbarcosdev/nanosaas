@@ -3,10 +3,13 @@ import { ALL_ROLES, Scope, VersionConflictError } from '@common/db'
 import { ErrorMessage, HttpError, HttpStatus, reportError } from '@common/error'
 import { getRoleSource } from '@common/base/role-catalog'
 import { logger } from '@common/logger'
-import { TokenError, verifySessionToken } from '@modules/authentication/helpers/tokens'
+import { verifyApiKey } from '@modules/api-keys/module'
+import { isApiKey } from '@modules/api-keys/helpers/api-key-secrets'
+import { SessionClaims, TokenError, verifySessionToken } from '@modules/authentication/helpers/tokens'
 import { MembershipResolver } from '@modules/organizations/helpers/membership-resolver'
 import { UserRepository } from '@modules/users/repositories'
 import { OrgRole } from '@common/db/org-role'
+import { getApiKeyAccess } from './api-key-access'
 import { readRequestContext } from './client-context'
 import { AuthScheme, HttpHeader } from './http-status'
 import { json } from './response'
@@ -31,7 +34,7 @@ export abstract class BaseController implements Controller {
             const context = this.buildContext(request)
 
             if (!route.public) {
-                context.session = this.authenticate(request)
+                context.session = await this.sessionOf(request)
                 context.actor = Actor.fromClaims({ userId: context.session.userId, sessionId: context.session.sessionId })
             }
 
@@ -63,9 +66,28 @@ export abstract class BaseController implements Controller {
         return context
     }
 
-    protected authenticate (request: HttpRequest) {
+    private async sessionOf (request: HttpRequest): Promise<SessionClaims> {
+        const access = getApiKeyAccess()
+        const token = this.bearerOf(request)
+
+        if (access && isApiKey(token) && access.allows(request) === true) {
+            const { userId, resourceId } = await verifyApiKey({ key: token, purpose: access.purpose })
+            if (resourceId) throw new HttpError({ statusCode: HttpStatus.UNAUTHORIZED, errorMessage: ErrorMessage.INVALID_TOKEN })
+
+            return { userId }
+        }
+
+        return this.authenticate(request)
+    }
+
+    private bearerOf (request: HttpRequest): string {
         const header = request.headers[HttpHeader.AUTHORIZATION] ?? ''
-        const token = header.startsWith(AuthScheme.BEARER) ? header.slice(AuthScheme.BEARER.length) : ''
+
+        return header.startsWith(AuthScheme.BEARER) ? header.slice(AuthScheme.BEARER.length) : ''
+    }
+
+    protected authenticate (request: HttpRequest) {
+        const token = this.bearerOf(request)
 
         try {
             return verifySessionToken(token)

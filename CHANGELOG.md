@@ -3,6 +3,7 @@
 ## 0.23.0
 
 - `listApiKeys` answers every key, the revoked ones included, and each one has `status` (`ApiKeyStatus`: `active`, `expired` or `revoked`) and `revokedAt`. Before it left the revoked ones out: ask for `statuses: [ApiKeyStatus.ACTIVE, ApiKeyStatus.EXPIRED]` to keep that behavior.
+- `BaseController` can accept API keys: `setApiKeyAccess({ allows, purpose })` of `nanosaas/http` says which requests may be authenticated with one. Without it nothing changes and a key answers 401.
 
 ## 0.22.1
 
