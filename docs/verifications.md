@@ -1,6 +1,6 @@
 # Verifications
 
-A verification proves that a person controls something (an email, a phone, an account) before an action: changing a password, deleting an account, verifying a phone number, resetting a password from a mobile app. It is a code that the person types or a link that the person opens.
+A verification proves that a person controls something (an email, a phone, an account) before an action: changing a password, deleting an account, verifying a phone number, resetting a password from a mobile app. It is a code that the person types (one time codes, or OTP) or a link that the person opens (magic links).
 
 nanosaas only creates and checks verifications. It never sends them: your app receives the secret when it issues the verification and delivers it by email, SMS, WhatsApp, a call or whatever channel fits.
 

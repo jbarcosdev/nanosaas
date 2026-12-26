@@ -71,7 +71,7 @@ Import only what you use.
 | `nanosaas/oauth` | OAuth2 PKCE flow, providers and purposes |
 | `nanosaas/integrations` | connected services and their credentials |
 | `nanosaas/activities` | activity tracking |
-| `nanosaas/verifications` | codes and links that confirm an action |
+| `nanosaas/verifications` | one time codes and magic links that confirm an action |
 | `nanosaas/api-keys` | long lived keys with the brand of your app |
 | `nanosaas/notifications` | inbox, preferences and delivery to email, SMS, WhatsApp, push or any channel you register |
 | `nanosaas/db` | `MongoRepository`, `ensureIndexes` |
